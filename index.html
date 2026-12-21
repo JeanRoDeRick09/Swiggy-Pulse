@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Swiggy Pulse prototype</title>
+<meta name="claude:search" content="An interactive, clickable phone prototype of Swiggy Pulse, a concept feature that reads the hostel mess menu and suggests three price-locked dinners when the mess food is bad. The viewer taps through a story of four friends in a group chat, a frustrating night of scrolling, a rewind, and the same night with Pulse, plus how the menu mail is read, a community setup and a photo-menu case. It looks like a phone in the centre of an orange stage with a behind-the-scenes panel of survey insights.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap">
+<style>
+:root{--or:#FF5200;--or2:#FC8019;--ink:#02060C;--mut:#5d6168;--stage:#e8590c;--sw:'Plus Jakarta Sans',system-ui,sans-serif;--an:Roboto,system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font:15px/1.45 var(--sw);color:#fff;background:radial-gradient(120% 90% at 50% 0%,#ff8a3d 0%,#ff5a0a 45%,#c63d00 100%);user-select:none}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<style>
+#top{position:fixed;left:0;right:0;top:0;height:56px;padding:0 10px;padding-top:env(safe-area-inset-top);display:flex;align-items:center;gap:8px;z-index:50}
+#top .ttl{flex:1;font-weight:800;font-size:14px;line-height:1.2;text-shadow:0 1px 2px #0004}
+#top .ttl small{display:block;font-weight:500;font-size:12px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb{height:40px;min-width:40px;border-radius:20px;border:0;background:#ffffff26;color:#fff;font-weight:700;font-size:13px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;backdrop-filter:blur(6px)}
+.tb:focus-visible,.chap:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tb .dot{width:8px;height:8px;border-radius:50%;background:#fff;display:none}
+.tb.new .dot{display:inline-block;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+#left,#right{position:fixed;top:24px;bottom:24px;width:320px;display:none;flex-direction:column;gap:12px;z-index:5}
+#left{left:28px}#right{right:28px}
+body.wide #left,body.wide #right{display:flex}
+body.wide #top{display:none}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:52px;height:52px;border-radius:14px;box-shadow:0 6px 18px #0003}
+.brand b{font-size:22px;line-height:1.1;display:block}
+.brand span{font-size:13px;opacity:.9}
+.cap{background:#fff;color:var(--ink);border-radius:18px;padding:16px 18px;box-shadow:0 10px 30px #0002}
+.cap .k{font-size:12px;font-weight:700;color:var(--or)}
+.cap .t{font-size:17px;font-weight:700;line-height:1.35;margin-top:4px}
+.chaps{display:flex;flex-direction:column;gap:6px;overflow:auto}
+.chap{display:flex;gap:10px;align-items:center;text-align:left;border:0;border-radius:12px;background:#ffffff1f;color:#fff;padding:9px 12px;font-weight:600;font-size:13.5px;min-height:44px}
+.chap i{font-style:normal;width:26px;height:26px;border-radius:50%;background:#ffffff33;display:grid;place-items:center;font-size:12px;flex:none}
+.chap.on{background:#fff;color:var(--or)}
+.chap.on i{background:var(--or);color:#fff}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+.feedh{font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px}
+.feedh small{font-weight:500;font-size:12px;opacity:.85}
+#feed,#feed2{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px;scroll-behavior:smooth}
+.ins{background:#fff;color:var(--ink);border-radius:16px;padding:12px 14px;box-shadow:0 6px 18px #0002;animation:inA .45s ease}
+.ins .n{font-size:28px;font-weight:800;color:var(--or);line-height:1}
+.ins .x{font-size:13.5px;margin-top:4px;line-height:1.4}
+.ins .s{font-size:11.5px;color:var(--mut);margin-top:6px}
+.ins.mcp{background:#101418;color:#d7e3ea;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.ins.mcp b{color:#ffb27a;font-weight:600}
+.ins.mcp .s{color:#8a9aa5;font-family:var(--sw)}
+.ins.mech{border-left:0;background:#fff4ec}
+.ins.mech .h{font-weight:800;font-size:14px;color:#b33a00}
+@keyframes inA{from{transform:translateY(10px);opacity:0}}
+#stage{position:fixed;inset:0;display:grid;place-items:center}
+#holder{position:relative}
+#ring{transition:none}
+#phone{position:absolute;left:0;top:0;width:418px;height:872px;transform-origin:0 0;border-radius:58px;background:#101010;padding:14px;box-shadow:0 0 0 2px #2b2b2b inset,0 30px 70px #0006,0 0 0 1px #000}
+body.bare #phone{padding:0;border-radius:0;width:390px;height:844px;box-shadow:none;background:#000}
+#screen{position:relative;width:390px;height:844px;border-radius:44px;overflow:hidden;background:#000;isolation:isolate}
+body.bare #screen{border-radius:0}
+#toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);width:min(94vw,420px);z-index:60;display:none;pointer-events:none;opacity:.97}
+#toast .ins{padding:8px 12px;display:flex;gap:10px;align-items:center}
+#toast .ins .n{font-size:20px;flex:none}
+#toast .ins .x{margin:0;font-size:12.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#toast .ins .s,#toast .ins .h{display:none}
+#rot{position:fixed;inset:0;z-index:90;background:#d84a00;color:#fff;display:none;place-items:center;text-align:center;font-weight:800;font-size:18px;padding:20px}
+@media (orientation:landscape) and (max-height:500px){#rot{display:grid}}
+#toast .ins{box-shadow:0 12px 30px #0005}
+#drawer{position:fixed;inset:0;z-index:80;background:#0008;display:none}
+#drawer .pan{position:absolute;right:0;top:0;bottom:0;width:min(92vw,380px);background:#c94000;padding:16px;padding-top:calc(16px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:12px}
+#drawer .chaps .chap{background:#ffffff26}
+</style>
+
+<div id="top">
+  <button class="tb" id="bMenu" aria-label="Chapters and insights">☰ <span class="dot"></span></button>
+  <div class="ttl"><span id="tChap">Swiggy Pulse · prototype</span><small id="tCap">Tap Start to begin</small></div>
+  <button class="tb" id="bSnd2" aria-label="Sound">🔊</button>
+</div>
+
+<aside id="left">
+  <div class="brand"><img src="a/sw_icon.png" alt="Swiggy"><div><b>Swiggy Pulse</b><span>Interactive prototype · Team Fourcast</span></div></div>
+  <div class="cap"><div class="k" id="cK">Before you start</div><div class="t" id="cT">Tap Start. Follow the soft hints if you get stuck.</div></div>
+  <div class="chaps" id="chaps"></div>
+  <div class="ctl">
+    <button class="tb" id="bAuto">▶ Auto-play: off</button>
+    <button class="tb" id="bSnd">🔊 Sound on</button>
+    <button class="tb" id="bRe">↺ Restart</button>
+  </div>
+</aside>
+
+<aside id="right">
+  <div class="feedh">🔍 Behind the scenes <small>survey + how it works</small></div>
+  <div id="feed"></div>
+</aside>
+
+<div id="drawer"><div class="pan">
+  <div class="brand"><img src="a/sw_icon.png" alt="Swiggy"><div><b>Swiggy Pulse</b><span>Team Fourcast</span></div></div>
+  <div class="chaps" id="chaps2"></div>
+  <div class="ctl"><button class="tb" id="bAuto2">▶ Auto-play: off</button><button class="tb" id="bRe2">↺ Restart</button><button class="tb" id="bClose">✕ Close</button></div>
+  <div class="feedh">🔍 Behind the scenes</div>
+  <div id="feed2"></div>
+</div></div>
+<div id="toast"></div>
+<div id="rot"><div>📱↻<br>Turn your phone upright<br><span style="font-weight:500;font-size:14px">The prototype is a phone, so it plays best in portrait.</span></div></div>
+
+<!-- ================= PHONE ================= -->
+<style>
+.scr{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s ease;transform:scale(.985)}
+.scr.on{opacity:1;pointer-events:auto;transform:none}
+#sb{position:absolute;left:0;right:0;top:0;height:40px;padding:12px 26px 0 30px;display:flex;justify-content:space-between;font:500 15px var(--an);color:#fff;z-index:40;pointer-events:none;transition:color .3s}
+#sb.dk{color:#111}
+#sb .ic{display:flex;gap:6px;align-items:center;font-size:12px}
+#sb .bat{width:22px;height:11px;border:1.5px solid currentColor;border-radius:3px;position:relative}
+#sb .bat::after{content:"";position:absolute;inset:1px;right:10px;background:currentColor;border-radius:1px}
+.gbar{position:absolute;bottom:8px;left:50%;width:120px;height:4px;margin-left:-60px;border-radius:2px;background:#fff8;z-index:41;pointer-events:none}
+.gbar.dk{background:#0007}
+/* nudge */
+#ring{position:absolute;border-radius:16px;box-shadow:0 0 0 3px #fff,0 0 0 7px #ff5200aa;z-index:70;pointer-events:none;display:none;animation:rp 1.4s infinite}
+@keyframes rp{50%{box-shadow:0 0 0 3px #fff,0 0 0 12px #ff520033}}
+#hint{position:absolute;z-index:71;left:50%;transform:translateX(-50%);background:#fff;color:#111;font:700 14px var(--sw);padding:10px 14px;border-radius:14px;box-shadow:0 8px 24px #0006;display:none;white-space:nowrap;pointer-events:none}
+#hint::before{content:"👆 "}
+.rip{position:absolute;border-radius:50%;background:#fff6;pointer-events:none;z-index:72;animation:rip .5s ease-out forwards}
+@keyframes rip{from{transform:scale(0);opacity:1}to{transform:scale(3);opacity:0}}
+</style>
+
+<div id="stage"><div id="holder"><div id="phone"><div id="screen">
+<div id="sb"><span id="clk">8:29</span><span class="ic">▾ ⌔ ▴▴ <span class="bat"></span></span></div>
+
+<!-- START -->
+<style>
+#s-start{background:linear-gradient(160deg,#ff7a1a,#ff4d00 60%,#d63a00);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 30px;text-align:center;gap:14px}
+#s-start img.lg{width:96px;height:96px;border-radius:26px;box-shadow:0 12px 30px #0004}
+#s-start h1{font-size:34px;line-height:1.05;margin:6px 0 0}
+#s-start p{margin:0;font-size:15px;opacity:.95}
+.pbig{width:118px;height:118px;filter:drop-shadow(0 0 22px #fff8);animation:beat 1.6s infinite}
+@keyframes beat{10%{transform:scale(1.08)}20%{transform:scale(1)}30%{transform:scale(1.06)}40%{transform:scale(1)}}
+.go{margin-top:10px;background:#fff;color:var(--or);border:0;border-radius:30px;padding:16px 34px;font-weight:800;font-size:18px;box-shadow:0 10px 24px #0003}
+.team{font-size:12.5px;opacity:.9;margin-top:6px}
+</style>
+<section class="scr on" id="s-start">
+  <img class="pbig" src="a/p_on.png" alt="Pulse button">
+  <h1>Swiggy Pulse</h1>
+  <p>When the mess messes up, Pulse picks up.</p>
+  <p style="font-size:13px;opacity:.85">An interactive story · about 4 minutes · sound on 🔊</p>
+  <button class="go" id="bGo">Start ▶</button>
+  <div class="team">Pavitra Poojary · Haripriya M · Krishna Kailash Chandra · Jean Roderick A</div>
+</section>
+
+<!-- LOCK -->
+<style>
+#s-lock{background:#000}
+#s-lock .aod{position:absolute;top:210px;left:0;right:0;text-align:center;color:#ffffff55;font:300 64px var(--an);letter-spacing:1px}
+#s-lock .aod small{display:block;font-size:15px;letter-spacing:0;margin-top:4px}
+#s-lock.lit{background:radial-gradient(90% 60% at 50% 30%,#1d2b3a,#05070a)}
+#s-lock.lit .aod{color:#fff}
+</style>
+<section class="scr" id="s-lock"><div class="aod"><span id="aodT">8:29</span><small>Mon, 21 December</small></div></section>
+
+<!-- HOME -->
+<style>
+#s-home{background:linear-gradient(170deg,#3a1c71 0%,#d76d77 55%,#ffaf7b 100%)}
+#s-home .wid{position:absolute;top:70px;left:24px;color:#fff}
+#s-home .wid b{font:300 58px var(--an);display:block;line-height:1}
+#s-home .grid{position:absolute;left:18px;right:18px;bottom:120px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px 8px}
+.app{display:flex;flex-direction:column;align-items:center;gap:6px;font:500 12px var(--an);color:#fff;text-shadow:0 1px 2px #0006;border:0;background:none;padding:0}
+.app i{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-style:normal;font-size:28px;box-shadow:0 4px 10px #0003;overflow:hidden}
+.app i img{width:100%;height:100%}
+#s-home .dock{position:absolute;left:18px;right:18px;bottom:30px;display:grid;grid-template-columns:repeat(4,1fr)}
+</style>
+<section class="scr" id="s-home">
+  <div class="wid"><b id="homeT">8:31</b>Mon, 21 Dec · Chennai 24°</div>
+  <div class="grid">
+    <button class="app" data-k="cal"><i style="background:#fff">🗓️</i>Calendar</button>
+    <button class="app" data-k="mail"><i style="background:#2f80ed">✉️</i>Mail</button>
+    <button class="app" data-k="cam"><i style="background:#fff">📷</i>Camera</button>
+    <button class="app" data-k="gal"><i style="background:#ffd54f">🖼️</i>Gallery</button>
+    <button class="app" data-k="mus"><i style="background:#ff7043">🎵</i>Music</button>
+    <button class="app" id="appSw"><i><img src="a/sw_icon.png" alt=""></i>Swiggy</button>
+    <button class="app" data-k="map"><i style="background:#1e88e5">🗺️</i>Maps</button>
+    <button class="app" data-k="set"><i style="background:#607d8b">⚙️</i>Settings</button>
+  </div>
+  <div class="dock">
+    <button class="app" data-k="ph"><i style="background:#43a047">📞</i></button>
+    <button class="app" id="appChat" data-k="chat"><i style="background:#1faa59">💬</i></button>
+    <button class="app" data-k="web"><i style="background:#fff">🌐</i></button>
+    <button class="app" data-k="ai"><i style="background:#455a64">✳️</i></button>
+  </div>
+</section>
+
+<!-- CHAT -->
+<style>
+#s-chat{background:#0d1418;font-family:var(--an);color:#e9edef;display:flex;flex-direction:column}
+.ch-h{height:104px;padding:44px 10px 0;background:#17222a;display:flex;align-items:center;gap:10px;flex:none}
+.ch-h .bk{font-size:22px;color:#cfd8dc;width:24px}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;flex:none}
+.ch-h b{font-weight:500;font-size:17px;display:block}
+.ch-h small{font-size:12.5px;color:#93a3ac;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.ch-h small.typ{color:#2fd27a}
+.ch-h .ics{margin-left:auto;display:flex;gap:16px;color:#cfd8dc;font-size:18px;padding-right:6px}
+.ch-b{flex:1;overflow-y:auto;padding:10px 10px 8px;background-color:#0d1418;background-image:radial-gradient(#ffffff08 1px,transparent 1px);background-size:18px 18px;display:flex;flex-direction:column;gap:3px;scroll-behavior:smooth}
+.day{align-self:center;background:#1c2830;color:#9fb0b9;font-size:12px;padding:5px 10px;border-radius:8px;margin:6px 0}
+.sys{align-self:center;background:#1c2830;color:#e8c46b;font-size:12px;padding:5px 10px;border-radius:8px;margin:4px 0;text-align:center;max-width:85%}
+.m{max-width:80%;padding:6px 9px 7px;border-radius:10px;font-size:15px;line-height:1.32;position:relative;animation:pop .22s ease;word-wrap:break-word}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.m.in{align-self:flex-start;background:#1e2a31;margin-left:34px}
+.m.out{align-self:flex-end;background:#0f5a43}
+.m.first{margin-top:6px}
+.m.in.first::before{content:attr(data-e);position:absolute;left:-34px;top:0;width:28px;height:28px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-size:14px}
+.m .nm{font-size:13px;font-weight:500;color:var(--c);display:block;margin-bottom:1px}
+.m .tm{float:right;font-size:11px;color:#9fb0b9;margin:7px 0 -4px 10px}
+.m.out .tm{color:#a7d3c3}
+.m .tk{color:#53bdeb}
+.m img{display:block;width:220px;border-radius:8px;margin:2px 0 4px}
+.ch-f{flex:none;display:flex;align-items:center;gap:6px;padding:6px 8px 26px;background:#0d1418}
+.ch-in{flex:1;min-height:46px;border-radius:24px;background:#1e2a31;display:flex;align-items:center;padding:0 14px;gap:10px;color:#e9edef;font-size:15.5px;cursor:text}
+.ch-in .ph{color:#8696a0}
+.ch-in .tx{flex:1}
+.caret{display:inline-block;width:2px;height:18px;background:#2fd27a;vertical-align:middle;animation:blink .9s infinite}
+.snd{width:48px;height:48px;border-radius:50%;background:#1faa59;border:0;color:#0b1418;font-size:20px;display:grid;place-items:center;flex:none}
+#kbd{height:0;overflow:hidden;background:#1b1f22;transition:height .3s ease;flex:none}
+#kbd.up{height:236px}
+#kbd .r{display:flex;justify-content:center;gap:5px;margin:8px 4px 0}
+#kbd .r span{flex:1;max-width:34px;height:42px;border-radius:6px;background:#3a3f44;color:#e9edef;display:grid;place-items:center;font-size:17px}
+#kbd .r span.w{max-width:none;flex:4}
+#kbd .r span.hit{background:#6b737a}
+</style>
+<section class="scr" id="s-chat">
+  <div class="ch-h"><span class="bk" id="chBack">←</span><div class="av" id="chAv" style="background:#6a5acd">🌦️</div><div><b id="chName">Fourcast</b><small id="chSub">Haripriya, Krishna, Pavitra, You</small></div><div class="ics"><span>📹</span><span>📞</span><span>⋮</span></div></div>
+  <div class="ch-b" id="chB"></div>
+  <div class="ch-f"><div class="ch-in" id="chIn"><span>🙂</span><span class="tx" id="chTx"><span class="ph">Message</span></span><span>📎</span><span>📷</span></div><button class="snd" id="chSend" aria-label="Send">🎤</button></div>
+  <div id="kbd"></div>
+</section>
+
+<!-- SWIGGY HOME -->
+<style>
+#s-sw{background:#fff;color:var(--ink);overflow:hidden}
+#swScroll{position:absolute;inset:0 0 74px;overflow-y:auto}
+.swh{background:linear-gradient(180deg,#0f3d28,#0d3322);padding:48px 14px 14px;color:#fff;border-radius:0 0 26px 26px}
+.loc{display:flex;align-items:center;gap:10px}
+.loc b{font-size:21px;font-weight:800;display:block}
+.loc small{font-size:13px;opacity:.85}
+.loc .one{margin-left:auto;width:44px;height:44px;border-radius:50%;background:#000;border:2px solid #333;display:grid;place-items:center;font-size:9px;font-weight:800;color:#ffd27a}
+.loc .mn{width:44px;height:44px;border-radius:50%;background:#000;display:grid;place-items:center;font-size:18px}
+.tabs2{display:flex;gap:8px;margin:14px 0 12px}
+.tabs2 div{flex:1;border-radius:18px 18px 4px 4px;padding:10px;text-align:center;font-weight:700;font-size:15px;background:#ffffff14}
+.tabs2 div.on{background:#ffffff26;outline:1px solid #ffffff40}
+.srow{display:flex;gap:8px;align-items:center}
+.srch{flex:1;height:50px;border-radius:14px;background:#fff;color:#7b7f86;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:15px}
+.srch .mic{margin-left:auto;color:var(--or)}
+.veg{width:62px;height:50px;border-radius:12px;background:#fff;color:#333;font-size:11px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.veg span{width:34px;height:14px;border-radius:7px;background:#ddd;position:relative}
+.veg span::before{content:"";position:absolute;left:-2px;top:-2px;width:18px;height:18px;border-radius:4px;border:2px solid #1ba672;background:#fff}
+.pbtn{width:58px;height:50px;border:0;background:none;padding:0;display:none;flex-direction:column;align-items:center;gap:1px;color:#fff;font-size:9px;font-weight:800}
+.pbtn img{width:38px;height:38px;filter:drop-shadow(0 0 8px #ff7a1fcc)}
+#s-sw.pulse .pbtn{display:flex}
+.cats3{display:flex;justify-content:space-around;margin-top:14px;font-size:13px;font-weight:600;opacity:.9}
+.cats3 b{border-bottom:3px solid #fff;padding-bottom:6px}
+.sec{padding:16px 14px 4px;font-weight:800;font-size:18px}
+.hs{display:flex;gap:10px;overflow-x:auto;padding:4px 14px;scrollbar-width:none}
+.hs::-webkit-scrollbar,#swScroll::-webkit-scrollbar,.sheet::-webkit-scrollbar,.ch-b::-webkit-scrollbar,.hw-b::-webkit-scrollbar{display:none}
+#swScroll,.sheet,.ch-b,.hw-b{scrollbar-width:none}
+.hs .tc{flex:none;width:150px}
+.hs .tc img{width:150px;height:110px;object-fit:cover;border-radius:16px}
+.hs .tc b{font-size:13px;display:block;margin-top:4px}
+.hs .tc small{font-size:12px;color:var(--mut)}
+.circ{display:flex;justify-content:space-between;padding:8px 14px 0}
+.circ div{text-align:center;font-size:12px;font-weight:600;color:#3d4148}
+.circ img{width:62px;height:52px;object-fit:cover;border-radius:50%;display:block;margin-bottom:4px}
+.rc{margin:10px 14px 16px;border-radius:20px;box-shadow:0 4px 18px #0002;overflow:hidden;display:block;border:0;padding:0;background:#fff;text-align:left;width:calc(100% - 28px)}
+.rc img{width:100%;height:150px;object-fit:cover;display:block}
+.rc .b{padding:10px 14px 12px}
+.rc b{font-size:18px;display:block;color:var(--ink)}
+.rc small{font-size:13px;color:var(--mut);display:block}
+.rc .g{color:#1ba672;font-weight:700}
+.bnav{position:absolute;left:0;right:0;bottom:0;height:74px;background:#fff;border-top:1px solid #eee;display:flex;justify-content:space-around;align-items:flex-start;padding-top:8px;z-index:5}
+.bnav div{display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:600;color:#676a6d;gap:2px}
+.bnav div.on{color:var(--or)}
+.bnav i{font-style:normal;font-size:22px;line-height:1}
+.bnav .pt{display:none}
+.bnav .pt img{width:26px;height:26px}
+#s-sw.pulse .bnav .pt{display:flex}
+#s-sw.pulse .bnav .scan{display:none}
+.pcard{display:none;margin:12px 14px 0;border-radius:18px;padding:12px 14px;background:linear-gradient(120deg,#fff1e6,#ffe1cc);border:1px solid #ffd2b3;gap:12px;align-items:center}
+#s-sw.pulse .pcard{display:flex}
+.pcard img{width:44px;height:44px}
+.pcard b{font-size:15px;display:block}
+.pcard small{font-size:12.5px;color:#7a3a10}
+</style>
+<section class="scr" id="s-sw">
+  <div id="swScroll">
+    <div class="swh">
+      <div class="loc"><div><b>Great Lakes ›</b><small>Great Lakes Institute, Manamai</small></div><div class="one">ONE</div><div class="mn">≡</div></div>
+      <div class="tabs2"><div class="on">🍔 Food</div><div>🍽️ Dineout</div></div>
+      <div class="srow"><div class="srch">🔍 Search for 'Dosa' <span class="mic">🎙️</span></div><div class="veg">VEG<span></span></div><button class="pbtn" id="pBtn" aria-label="Pulse"><img src="a/p_on.png" alt="">PULSE</button></div>
+      <div class="cats3"><b>All</b><span>Offers</span><span>Food on Train</span></div>
+    </div>
+    <div class="pcard" id="pCard"><img src="a/p_on.png" alt=""><div><b>Pulse is on for tonight</b><small>Mess dinner: Baingan Bharta 🍆 · tap Pulse for your Pick 3</small></div></div>
+    <div class="circ"><div><img src="a/c_biryani.jpg" alt="">Biryani</div><div><img src="a/c_burger.jpg" alt="">Burger</div><div><img src="a/c_vada.jpg" alt="">Vada</div><div><img src="a/c_thali.jpg" alt="">Thali</div><div><img src="a/c_dosa.jpg" alt="">Dosa</div></div>
+    <div class="sec">Top rated near you</div>
+    <div class="hs">
+      <div class="tc"><img src="a/thali.jpg" alt=""><b>South Indian tiffin spot</b><small>₹200 off above ₹599</small></div>
+      <div class="tc"><img src="a/noodles2.jpg" alt=""><b>Noodle bar</b><small>40–45 mins</small></div>
+      <div class="tc"><img src="a/tea.jpg" alt=""><b>ECR café</b><small>35–40 mins</small></div>
+    </div>
+    <div class="sec">Restaurants to explore</div>
+    <button class="rc" id="rcPattu"><img src="a/pattu.jpg" alt="" style="height:150px"><div class="b"><b>Chettinad biryani house</b><small><span class="g">★ 4.2</span> · 45–55 mins · Chettinad, Biryani</small><small>₹600 for two</small></div></button>
+    <button class="rc"><img src="a/brew.jpg" alt=""><div class="b"><b>ECR café</b><small><span class="g">★ 4.1 (118)</span> · 8.1 km</small><small>Juices, Snacks · ₹300 for two</small></div></button>
+    <button class="rc"><img src="a/noodles.jpg" alt=""><div class="b"><b>Wok kitchen</b><small><span class="g">★ 4.0</span> · 35–40 mins · Chinese</small><small>₹400 for two</small></div></button>
+  </div>
+  <div class="bnav"><div class="on"><i>🍛</i>Food</div><div><i>🤍</i>EatRight</div><div><i>🔁</i>Reorder</div><div class="scan"><i>🎁</i>Rewards</div><div class="pt"><img src="a/p_on.png" alt="">Pulse</div></div>
+</section>
+
+<!-- SWIGGY MENU -->
+<style>
+#s-menu{background:#fff;color:var(--ink)}
+.mh{padding:48px 14px 10px;display:flex;gap:10px;align-items:center}
+.mh .s{flex:1;height:46px;border-radius:14px;background:#f1f1f4;display:flex;align-items:center;padding:0 12px;color:#777;gap:8px}
+.rest{margin:4px 14px 10px;padding:14px;border-radius:18px;box-shadow:0 4px 16px #0001;border:1px solid #eee}
+.rest b{font-size:21px;display:block}
+.rest small{color:var(--mut);font-size:13px;display:block}
+.it{display:flex;gap:12px;padding:14px;border-bottom:1px dashed #e4e4e4}
+.it .t{flex:1}
+.it b{display:block;font-size:16px}
+.it .p{font-weight:700;margin-top:2px}
+.it small{color:var(--mut);font-size:12.5px;display:block;margin-top:2px}
+.it .im{position:relative;width:120px;flex:none}
+.it .im img{width:120px;height:110px;border-radius:14px;object-fit:cover}
+.add{position:absolute;left:12px;right:12px;bottom:-12px;height:36px;border-radius:10px;border:1px solid #ddd;background:#fff;color:#1ba672;font-weight:800;font-size:16px;box-shadow:0 2px 8px #0002}
+.nv{display:inline-block;width:14px;height:14px;border:1.5px solid #e43b4f;border-radius:3px;position:relative;margin-right:4px;vertical-align:-2px}
+.nv::after{content:"";position:absolute;left:2px;top:2px;border:4px solid transparent;border-bottom:6px solid #e43b4f;border-top:0}
+.vg{display:inline-block;width:14px;height:14px;border:1.5px solid #1ba672;border-radius:3px;position:relative;margin-right:4px;vertical-align:-2px}
+.vg::after{content:"";position:absolute;inset:2.5px;border-radius:50%;background:#1ba672}
+.cbar{position:absolute;left:12px;right:12px;bottom:28px;height:56px;border-radius:14px;background:#1ba672;color:#fff;display:none;align-items:center;justify-content:space-between;padding:0 16px;font-weight:800;border:0;font-size:15px}
+.cbar.on{display:flex;animation:inA .3s}
+</style>
+<section class="scr" id="s-menu">
+  <div class="mh"><span style="font-size:22px">←</span><div class="s">Search in Chettinad biryani house 🔍</div></div>
+  <div class="rest"><b>Chettinad biryani house</b><small>★ 4.2 · ₹600 for two · Chettinad</small><small>⏱ 45–55 mins · 9.4 km · ₹49 delivery fee</small></div>
+  <div class="it"><div class="t"><span class="nv"></span><b>Mutton sukka biryani</b><div class="p">₹572</div><small>Serves 2 · Bestseller</small></div><div class="im"><img src="a/c_biryani.jpg" alt=""><button class="add">ADD</button></div></div>
+  <div class="it"><div class="t"><span class="nv"></span><b>Pallipalayam chicken [dry]</b><div class="p">₹338</div><small>Serves 2 · Spicy</small></div><div class="im"><img src="a/pattu.jpg" alt=""><button class="add" id="addPal">ADD</button></div></div>
+  <div class="it"><div class="t"><span class="vg"></span><b>Veg meals (unlimited)</b><div class="p">₹249</div><small>Rice, sambar, rasam, 2 poriyal</small></div><div class="im"><img src="a/c_thali.jpg" alt=""><button class="add">ADD</button></div></div>
+  <button class="cbar" id="cBar"><span>1 item · ₹338</span><span>View cart ›</span></button>
+</section>
+
+<!-- SWIGGY CART -->
+<style>
+#s-cart{background:#f2f3f5;color:var(--ink)}
+#s-cart .hd{padding:50px 16px 12px;background:#fff;font-weight:800;font-size:18px}
+.box{background:#fff;margin:12px;border-radius:18px;padding:14px 16px}
+.row{display:flex;justify-content:space-between;font-size:14.5px;padding:5px 0}
+.row.t{font-weight:800;font-size:17px;border-top:1px solid #eee;margin-top:6px;padding-top:10px}
+.warn{background:#fff4e5;color:#8a4b00;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:600;margin:0 12px}
+.payb{position:absolute;left:12px;right:12px;bottom:28px;height:56px;border-radius:14px;background:#1ba672;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.shake{animation:shk .45s}
+@keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.notes{position:absolute;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.flt{position:absolute;font-size:34px;animation:flt 1.6s ease-out forwards}
+@keyframes flt{from{transform:translateY(0) scale(.6);opacity:1}to{transform:translateY(-260px) scale(1.3);opacity:0}}
+</style>
+<section class="scr" id="s-cart">
+  <div class="hd">← Chettinad biryani house</div>
+  <div class="box"><div class="row"><span><span class="nv"></span>Pallipalayam chicken [dry]</span><b>₹338</b></div><div class="row" style="color:var(--mut);font-size:13px"><span>Serves 2 · you're eating alone tonight</span><span>– 1 +</span></div></div>
+  <div class="warn">🛵 Add items worth ₹261 more for FREE delivery</div>
+  <div class="box"><b>Bill details</b>
+    <div class="row"><span>Item total</span><span>₹338</span></div>
+    <div class="row"><span>Delivery fee · 9.4 km</span><span>₹49</span></div>
+    <div class="row"><span>Platform fee</span><span>₹10</span></div>
+    <div class="row"><span>GST &amp; restaurant charges</span><span>₹27.40</span></div>
+    <div class="row"><span>Late-night surge</span><span>₹15</span></div>
+    <div class="row t"><span>To pay</span><span>₹439.40</span></div>
+  </div>
+  <div class="payb" id="payOld">Proceed to pay ₹439.40</div>
+</section>
+
+<!-- PULSE SHEET (over Swiggy) -->
+<style>
+#s-pulse{background:#0007;color:var(--ink)}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:70px;background:#fff;border-radius:26px 26px 0 0;overflow-y:auto;padding:10px 16px 40px;transform:translateY(100%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#s-pulse.on .sheet{transform:none}
+.grab{width:44px;height:5px;border-radius:3px;background:#ddd;margin:0 auto 12px}
+.ph1{display:flex;align-items:center;gap:10px}
+.ph1 img{width:44px;height:44px}
+.ph1 b{font-size:21px;font-weight:800;display:block;line-height:1.1}
+.ph1 small{color:var(--mut);font-size:13px}
+.mess{margin-top:14px;border-radius:18px;background:#fff6ef;border:1px solid #ffe0c8;padding:14px}
+.mess .hd2{font-weight:800;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.mess .hd2 span{font-size:12px;color:#1ba672;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:13px;background:#fff;border:1px solid #f1d6c2;border-radius:20px;padding:5px 10px}
+.chip.bad{background:#ffe9e9;border-color:#ffc9c9}
+.chip.new{background:#e8fff3;border-color:#aee8c9}
+.src{margin-top:10px;font-size:12px;color:#7a5b45}
+.verd{margin-top:12px;display:flex;gap:12px;align-items:center;background:#1f1f1f;color:#fff;border-radius:16px;padding:12px 14px}
+.verd .e{font-size:34px}
+.verd b{font-size:16px;display:block}
+.verd small{font-size:12.5px;opacity:.85}
+.how{margin-top:12px;width:100%;border:1.5px dashed var(--or);background:#fff;color:var(--or);border-radius:14px;padding:12px;font-weight:800;font-size:15px}
+.p3h{margin-top:18px;font-weight:800;font-size:19px}
+.p3s{font-size:13px;color:var(--mut);margin-bottom:8px}
+.pick{display:flex;gap:12px;padding:10px;border-radius:18px;border:1px solid #eee;box-shadow:0 3px 12px #0000000d;margin-bottom:10px;background:#fff;width:100%;text-align:left;color:var(--ink);align-items:center}
+.pick img{width:84px;height:84px;object-fit:cover;border-radius:14px;flex:none}
+.pick b{font-size:15.5px;display:block;line-height:1.25}
+.pick small{display:block;font-size:12.5px;color:var(--mut)}
+.pick .pr{display:inline-flex;align-items:center;gap:4px;margin-top:5px;font-weight:800;color:#fff;background:var(--or);border-radius:8px;padding:2px 8px;font-size:13.5px}
+.pick .why{color:#1a7f52;font-weight:600}
+.guard{font-size:12px;color:var(--mut);text-align:center;margin-top:6px}
+</style>
+<section class="scr" id="s-pulse"><div class="sheet" id="sheet">
+  <div class="grab"></div>
+  <div class="ph1"><img src="a/p_on.png" alt=""><div><b>Pulse</b><small>Mon 21 Dec · Dinner · Great Lakes mess</small></div></div>
+  <div class="mess"><div class="hd2">🏫 Mess dinner tonight <span>✓ confirmed</span></div>
+    <div class="chips"><span class="chip bad">🍆 Baingan Bharta</span><span class="chip bad">Tindly Fry</span><span class="chip">Dal Maharani</span><span class="chip">Jeera Rice</span><span class="chip">Butter Chapati</span><span class="chip">Tomato &amp; Cucumber Salad</span><span class="chip">Lemonade</span><span class="chip new">🍨 Ice Cream ✨ swapped in today</span></div>
+    <div class="src">📩 From the weekly menu mail (Sat 19 Dec) + update mail (today, 9:45 AM)</div>
+  </div>
+  <div class="verd"><div class="e">🥲</div><div><b>Skip-worthy night for you</b><small>You skipped 3 of your last 4 brinjal dinners</small></div></div>
+  <button class="how" id="bHow">🔍 How did Pulse know this?</button>
+  <div class="p3h">Pick 3 for you</div>
+  <div class="p3s">Sized for one. All-in price, locked. No scrolling.</div>
+  <button class="pick" id="pk1"><img src="a/c_dosa.jpg" alt=""><div><b>Onion Rava Dosai</b><small>South Indian tiffin spot · 32 mins</small><small class="why">Light, crispy, zero brinjal 😌</small><span class="pr">🔒 ₹199 all-in</span></div></button>
+  <button class="pick" id="pk2"><img src="a/burger.jpg" alt=""><div><b>Cheese Chicken Burger</b><small>ECR café · 35 mins</small><small class="why">Your Friday favourite 🍔</small><span class="pr">🔒 ₹194 all-in</span></div></button>
+  <button class="pick" id="pk3"><img src="a/sandwich.jpg" alt=""><div><b>Cheese Veg Sandwich + Ginger Tea</b><small>ECR café · 35 mins · 11g protein</small><small class="why">Comfort combo under budget ☕</small><span class="pr">🔒 ₹229 all-in</span></div></button>
+  <div class="guard">Prices are illustrative. Pulse nudges once per meal, never twice.</div>
+</div></section>
+
+<!-- CHECKOUT -->
+<style>
+#s-pay{background:#0007;color:var(--ink)}
+#s-pay .sheet{top:300px}
+#s-pay.on .sheet{transform:none}
+.lock{display:flex;gap:10px;align-items:center;background:#e8fff3;border:1px solid #aee8c9;color:#0f6b43;border-radius:14px;padding:10px 12px;font-size:13.5px;font-weight:600;margin:10px 0}
+.place{width:100%;height:58px;border:0;border-radius:16px;background:var(--or);color:#fff;font-weight:800;font-size:17px;margin-top:10px}
+</style>
+<section class="scr" id="s-pay"><div class="sheet">
+  <div class="grab"></div>
+  <div style="display:flex;gap:12px;align-items:center"><img src="a/c_dosa.jpg" alt="" style="width:64px;height:64px;border-radius:12px;object-fit:cover"><div><b style="font-size:17px">Onion Rava Dosai</b><div style="font-size:13px;color:var(--mut)">Tiffin spot · solo portion · arrives ~8:58 PM</div></div></div>
+  <div class="lock">🔒 Price locked at ₹199 till 8:45 PM. What you see is what you pay.</div>
+  <div class="row"><span>Item</span><span>₹175</span></div>
+  <div class="row"><span>Delivery · Pulse campus drop</span><span>₹15</span></div>
+  <div class="row"><span>Platform fee + GST</span><span>₹19</span></div>
+  <div class="row" style="color:#1a7f52"><span>Price Lock cover</span><span>−₹10</span></div>
+  <div class="row t"><span>To pay</span><span>₹199</span></div>
+  <button class="place" id="bPlace">Place order · ₹199 · UPI</button>
+</div></section>
+
+<!-- ORDERED -->
+<style>
+#s-done{background:linear-gradient(170deg,#1ba672,#0f7d55);color:#fff;text-align:center;padding:120px 26px 0}
+#s-done .bg{font-size:80px;animation:beat 1.4s infinite}
+#s-done h2{font-size:28px;margin:10px 0 4px}
+.trk{margin:26px auto 0;background:#fff;color:var(--ink);border-radius:20px;padding:16px;text-align:left}
+.trk .bar{height:8px;border-radius:4px;background:#e6f6ef;margin-top:10px;overflow:hidden}
+.trk .bar i{display:block;height:100%;width:22%;background:#1ba672;border-radius:4px;animation:grow 6s ease forwards}
+@keyframes grow{to{width:48%}}
+</style>
+<section class="scr" id="s-done"><div class="bg">🛵</div><h2>Order placed!</h2><div id="dnT">Onion Rava Dosai is on its way</div>
+  <div class="trk"><b>Arriving in 32 mins</b><div style="font-size:13px;color:var(--mut)" id="dnW">Great Lakes main gate · Pulse campus drop</div><div class="bar"><i></i></div><div style="font-size:12.5px;color:var(--mut);margin-top:8px">Paid ₹199. Exactly what Pulse showed you. 🔒</div></div>
+</section>
+
+<!-- HOW IT WORKS -->
+<style>
+#s-how{background:#fff;color:var(--ink);display:flex;flex-direction:column}
+.hw-h{padding:48px 16px 8px;display:flex;align-items:center;gap:10px}
+.hw-h img{width:34px;height:34px}
+.hw-h b{font-size:17px}
+.dots{display:flex;gap:5px;margin-left:auto}
+.dots i{width:7px;height:7px;border-radius:50%;background:#e1e1e1}
+.dots i.on{background:var(--or);width:18px;border-radius:4px}
+.hw-b{flex:1;overflow-y:auto;padding:4px 16px 16px}
+.hw-b h3{font-size:22px;line-height:1.15;margin:6px 0 6px}
+.hw-b p{font-size:14px;color:#3b3f45;margin:6px 0}
+.hw-f{padding:10px 16px 30px}
+.nxt{width:100%;height:54px;border:0;border-radius:16px;background:var(--or);color:#fff;font-weight:800;font-size:16px}
+.mail{border:1px solid #e3e3e3;border-radius:16px;padding:12px;font-family:var(--an);font-size:13.5px;margin:10px 0;background:#fafafa}
+.mail .fr{display:flex;gap:10px;align-items:center}
+.mail .fr i{font-style:normal;width:36px;height:36px;border-radius:50%;background:#7e57c2;color:#fff;display:grid;place-items:center;font-weight:700}
+.mail .lb{display:inline-block;background:#ffe3cf;color:#b33a00;font-weight:700;font-size:11px;border-radius:6px;padding:2px 6px;margin-left:6px}
+.att{display:flex;gap:8px;align-items:center;margin-top:10px;border:1px solid #e3e3e3;border-radius:10px;padding:8px;background:#fff}
+.att span{background:#e53935;color:#fff;font-weight:800;font-size:11px;border-radius:4px;padding:3px 5px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:14px;border-bottom:1px solid #f1f1f1;opacity:0;transform:translateX(-8px);transition:.35s}
+.chk.on{opacity:1;transform:none}
+.chk i{font-style:normal}
+.meter{height:12px;background:#f1f1f1;border-radius:6px;overflow:hidden;margin:6px 0 2px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb27a,var(--or));border-radius:6px;transition:width 1.4s ease}
+.scan{position:relative;border-radius:12px;overflow:hidden;border:1px solid #ddd;margin:10px 0}
+.scan img{width:100%;display:block}
+.scan .ln{position:absolute;left:0;right:0;height:3px;background:var(--or);box-shadow:0 0 12px var(--or);top:0;animation:scn 2.2s linear infinite}
+@keyframes scn{to{top:100%}}
+.scan .hl{position:absolute;border:2.5px solid var(--or);border-radius:4px;background:#ff520018;opacity:0;transition:opacity .4s}
+.json{background:#101418;color:#cfe3ef;border-radius:12px;padding:10px 12px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;margin:8px 0}
+.json b{color:#ffb27a;font-weight:500}
+.diff{border-radius:12px;border:1px solid #e3e3e3;overflow:hidden;font-size:13.5px;margin:8px 0}
+.diff div{padding:8px 10px}
+.diff .rm{background:#ffecec;text-decoration:line-through;color:#a33}
+.diff .ad{background:#eafff3;color:#0f6b43;font-weight:600}
+.feat{display:flex;justify-content:space-between;font-size:13.5px;padding:6px 0;border-bottom:1px dashed #eee}
+.mcpl{background:#101418;color:#d7e3ea;border-radius:12px;padding:10px 12px;font:11.5px/1.55 ui-monospace,Menlo,Consolas,monospace;min-height:170px}
+.mcpl div{opacity:0;transition:opacity .3s}
+.mcpl div.on{opacity:1}
+.mcpl b{color:#ffb27a;font-weight:500}
+.mcpl em{color:#7ee2a8;font-style:normal}
+</style>
+<section class="scr" id="s-how">
+  <div class="hw-h"><img src="a/p_on.png" alt=""><b>How Pulse knew</b><div class="dots" id="hwDots"></div></div>
+  <div class="hw-b" id="hwB"></div>
+  <div class="hw-f"><button class="nxt" id="hwN">Next ›</button></div>
+</section>
+
+<!-- COMMUNITY -->
+<style>
+#s-com{background:#fff;color:var(--ink);display:flex;flex-direction:column}
+.cm-b{flex:1;overflow-y:auto;padding:0 16px 16px}
+.cm-b h3{font-size:22px;line-height:1.15;margin:4px 0 6px}
+.cm-b p{font-size:14px;color:#3b3f45;margin:6px 0}
+.fld{border:1.5px solid #e3e3e3;border-radius:14px;padding:10px 12px;margin:8px 0;font-size:15px}
+.fld small{display:block;font-size:12px;color:var(--mut)}
+.opt{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.opt span{border:1.5px solid #e3e3e3;border-radius:20px;padding:7px 12px;font-size:13.5px;font-weight:600}
+.opt span.on{border-color:var(--or);background:#fff1e6;color:#b33a00}
+.big{font-size:46px;font-weight:800;color:var(--or);line-height:1}
+.mem{display:flex;margin:8px 0}
+.mem i{width:34px;height:34px;border-radius:50%;border:2px solid #fff;margin-left:-8px;display:grid;place-items:center;font-style:normal;font-size:16px}
+.mem i:first-child{margin-left:0}
+.rate{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f1f1f1;font-size:14px}
+.stars{color:#f5a623;letter-spacing:1px}
+</style>
+<section class="scr" id="s-com">
+  <div class="hw-h"><img src="a/p_on.png" alt=""><b>Pulse communities</b><div class="dots" id="cmDots"></div></div>
+  <div class="cm-b" id="cmB"></div>
+  <div class="hw-f"><button class="nxt" id="cmN">Next ›</button></div>
+</section>
+
+<!-- PHOTO VIEW + SHARE -->
+<style>
+#s-photo{background:#000;color:#fff}
+#s-photo img{position:absolute;left:0;right:0;top:160px;width:100%}
+#s-photo .tp{position:absolute;top:0;left:0;right:0;padding:48px 14px 10px;display:flex;align-items:center;gap:12px;background:linear-gradient(#000c,#0000)}
+#s-photo .tp .sh{margin-left:auto;width:44px;height:44px;border-radius:50%;background:#ffffff22;border:0;color:#fff;font-size:20px}
+.shr{position:absolute;left:0;right:0;bottom:0;background:#202124;border-radius:24px 24px 0 0;padding:16px 16px 34px;transform:translateY(100%);transition:transform .4s;font-family:var(--an)}
+.shr.on{transform:none}
+.shr .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}
+.shr .g4 button{border:0;background:none;color:#e8eaed;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.shr .g4 i{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:24px;overflow:hidden;background:#3c4043}
+.shr .g4 i img{width:100%;height:100%}
+/* OCR */
+#s-ocr{background:#fff;color:var(--ink);display:flex;flex-direction:column}
+.ocrw{position:relative;margin:0 16px;border-radius:14px;overflow:hidden}
+.ocrw img{width:100%;display:block}
+.ob{position:absolute;border:2px solid #2f80ed;background:#2f80ed22;border-radius:3px;opacity:0;transition:opacity .25s}
+.ob.on{opacity:1}
+.ob.low{border-color:#f5a623;background:#f5a62333}
+.cnf{margin:10px 16px;border-radius:16px;background:#fff8e6;border:1px solid #ffe2a8;padding:12px;font-size:14px}
+.cnf .bt{display:flex;gap:8px;margin-top:10px}
+.cnf .bt button{flex:1;height:44px;border-radius:12px;border:1.5px solid #e3e3e3;background:#fff;font-weight:700}
+.cnf .bt button.y{background:#1ba672;color:#fff;border-color:#1ba672}
+/* rewind */
+#rw{position:absolute;inset:0;z-index:60;display:none;pointer-events:none;background:repeating-linear-gradient(0deg,#ffffff10 0 2px,transparent 2px 5px)}
+#rw.on{display:block}
+#rw .t{position:absolute;top:120px;left:24px;font:800 30px ui-monospace,Menlo,Consolas,monospace;color:#fff;text-shadow:2px 0 #f0f,-2px 0 #0ff;letter-spacing:2px}
+#rw .c{position:absolute;bottom:160px;right:24px;font:700 44px ui-monospace,Menlo,Consolas,monospace;color:#fff;text-shadow:2px 0 #f0f,-2px 0 #0ff}
+#screen.vhs .scr.on{filter:saturate(1.6) hue-rotate(-15deg) blur(.6px);animation:jit .12s steps(2) infinite}
+@keyframes jit{50%{transform:translate(3px,-2px) skewX(1deg)}}
+/* heads-up notifications */
+#nots{position:absolute;left:8px;right:8px;top:36px;z-index:50;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.nt{pointer-events:auto;background:#f4f6f8;color:#111;border-radius:22px;padding:12px 14px;box-shadow:0 10px 30px #0006;font-family:var(--an);animation:ndrop .4s cubic-bezier(.2,.9,.3,1.2);cursor:pointer;border:0;text-align:left;width:100%}
+.nt.dark{background:#2a3036;color:#eee}
+@keyframes ndrop{from{transform:translateY(-120%);opacity:0}}
+.nt.out{animation:nup .3s forwards}
+@keyframes nup{to{transform:translateY(-120%);opacity:0}}
+.nt .ap{display:flex;align-items:center;gap:6px;font-size:12px;color:#5f6368}
+.nt.dark .ap{color:#aab}
+.nt .ap i{width:18px;height:18px;border-radius:5px;display:grid;place-items:center;font-style:normal;font-size:11px;overflow:hidden}
+.nt .ap i img{width:100%;height:100%}
+.nt b{display:block;font-size:14.5px;margin-top:4px}
+.nt .bd{font-size:14px;margin-top:1px;line-height:1.35}
+.nt.sw{background:linear-gradient(120deg,#fff,#fff1e6);border:1.5px solid #ffc49c}
+.nt.sw b{color:#b33a00}
+/* outro */
+#s-end{background:linear-gradient(160deg,#ff7a1a,#ff4d00 60%,#d63a00);color:#fff;text-align:center;padding:90px 26px 0}
+#s-end .bowl{font-size:70px}
+#s-end .bub{background:#fff;color:#3a2a1a;border-radius:22px;padding:14px 16px;font-weight:800;font-size:21px;margin:14px auto;position:relative;line-height:1.25}
+#s-end .bub span{color:var(--or)}
+#s-end .bub::before{content:"";position:absolute;top:-12px;left:50%;margin-left:-10px;border:10px solid transparent;border-bottom-color:#fff;border-top:0}
+.sum{background:#ffffff22;border-radius:16px;padding:12px;font-size:13.5px;text-align:left;margin-top:14px;line-height:1.5}
+</style>
+<section class="scr" id="s-photo">
+  <div class="tp"><span style="font-size:22px">←</span><div><b style="font-family:var(--an);font-weight:500">PG Warden</b><div style="font-size:12px;opacity:.8">Today, 7:12 PM</div></div><button class="sh" id="bShare" aria-label="Share">⤴</button></div>
+  <img src="a/pg_photo.jpg" alt="Photo of a printed PG weekly menu">
+  <div class="shr" id="shr"><div style="font-weight:500">Share photo</div><div class="g4">
+    <button><i>💬</i>Chats</button><button><i style="background:#2f80ed">✉️</i>Mail</button><button id="shPulse"><i style="background:#fff"><img src="a/p_on.png" alt=""></i>Swiggy Pulse</button><button><i>📁</i>Files</button>
+  </div></div>
+</section>
+<section class="scr" id="s-ocr">
+  <div class="hw-h"><img src="a/p_on.png" alt=""><b>Reading the photo</b></div>
+  <div class="ocrw" id="ocrW"><img src="a/pg_photo.jpg" alt=""></div>
+  <div id="ocrOut" style="padding:0 16px"></div>
+</section>
+
+
+<style>
+#s-app{background:#fff;color:var(--ink);display:flex;flex-direction:column;font-family:var(--an)}
+.ap-h{padding:46px 16px 14px;color:#fff;font:700 20px var(--an);display:flex;align-items:center;gap:10px}
+.ap-b{flex:1;padding:16px;font-size:15px;overflow:hidden}
+.ap-f{padding:12px 16px 34px;display:flex;flex-direction:column;gap:10px}
+.ap-n{background:#fff1e6;border:1.5px solid #ffc49c;color:#b33a00;border-radius:16px;padding:12px 14px;font:700 14.5px var(--sw);display:flex;gap:10px;align-items:center;animation:inA .5s}
+.ap-n img{width:34px;height:34px;border-radius:9px}
+.ap-home{height:48px;border-radius:14px;border:0;background:#f1f2f4;font:700 15px var(--sw)}
+.li{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #eee}
+.li i{font-style:normal;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#eef;flex:none}
+.li b{display:block;font-weight:500}.li small{color:#666}
+#s-bridge{background:linear-gradient(170deg,#1b1f3a,#3a1c4a 60%,#5a1f2b);color:#fff;padding:60px 20px 0;display:flex;flex-direction:column}
+#s-bridge h2{font:800 28px/1.1 var(--sw);margin:6px 0 6px}
+#s-bridge .k{font:700 13px var(--sw);color:#ffb27a}
+.rs{background:#ffffff14;border:1px solid #ffffff26;border-radius:16px;padding:12px 14px;margin-top:10px;font-size:14px;line-height:1.4;opacity:0;transform:translateY(10px);transition:.5s}
+.rs.on{opacity:1;transform:none}
+.rs small{display:block;color:#ffcfae;font-size:11.5px;margin-top:4px}
+#s-bridge .nxt{margin-top:auto;margin-bottom:34px}
+</style>
+<section class="scr" id="s-app"><div class="ap-h" id="apH"></div><div class="ap-b" id="apB"></div>
+ <div class="ap-f"><div class="ap-n" id="apN"><img src="a/sw_icon.png" alt=""><span id="apNt"></span></div><button class="ap-home" id="apHome">← Back to home</button></div></section>
+<section class="scr" id="s-bridge">
+ <div class="k">Meanwhile, outside campus…</div>
+ <h2>Hostels are sorted. But PGs? 🏠</h2>
+ <div style="font-size:14.5px;opacity:.9">Lakhs of students and young professionals live in PGs, where meals come with the rent and cooking is often not allowed.</div>
+ <div class="rs">🍽️ Bengaluru students are moving out of PGs into shared flats, and bad food is one of the main reasons. Many end up skipping meals or living on junk food.<small>Deccan Herald</small></div>
+ <div class="rs">🚫 With cooking often banned in PG rooms, residents depend on whatever the kitchen serves, and complaints about undercooked food and hygiene keep coming.<small>News Karnataka, Aug 2026</small></div>
+ <div class="rs">💸 Even residents paying ₹15,000+ a month call PG food a frequent letdown.<small>The News Minute</small></div>
+ <div class="rs">🔎 Food safety officials have run special drives just to check food served in PGs.<small>Star of Mysore, on an FSSAI drive</small></div>
+ <button class="nxt" id="brN">Bring Pulse to PGs ›</button>
+</section>
+<section class="scr" id="s-end">
+  <div class="bowl">🥣😮‍💨</div>
+  <div class="bub">When the mess messes up, <span>Pulse picks up.</span></div>
+  <div class="sum">✅ Reads the mess menu from mail or a photo<br>✅ Nudges once, only on skip-worthy meals<br>✅ Pick 3: solo portions, price locked<br>✅ Communities share one menu with everyone<br>✅ Works for hostels and PGs alike</div>
+  <button class="go" id="bAgain" style="margin-top:20px">↺ Watch again</button>
+  <div class="team" style="margin-top:14px">Swiggy Pulse · by Team Fourcast<br>Pavitra Poojary · Haripriya M · Krishna Kailash Chandra · Jean Roderick A</div>
+</section>
+
+<div id="nots"></div>
+<div id="rw"><div class="t">◀◀ REWIND</div><div class="c" id="rwC">8:52</div></div>
+<div class="notes" id="fx"></div>
+<div id="ring"></div><div id="hint"></div>
+<div class="gbar" id="gbar"></div>
+</div></div></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const SRC='Fourcast campus survey · 75 responses · Dec 2026';
+let CURT=null, RUN=0, AUTO=false, MUTED=false, SCALE=1, CANCEL=null, CUR=0;
+
+/* ---------- layout ---------- */
+function fit(){
+  const W=innerWidth,H=innerHeight, wide=W>=1100, bare=W<560;
+  document.body.classList.toggle('wide',wide); document.body.classList.toggle('bare',bare);
+  const fw=bare?390:418, fh=bare?844:872;
+  const aw=wide?W-2*360:W-(bare?0:24), ah=H-(wide?40:(bare?56:76));
+  SCALE=Math.min(aw/fw,ah/fh,1.3);
+  $('#phone').style.transform=`scale(${SCALE})`;
+  const h=$('#holder'); h.style.width=fw*SCALE+'px'; h.style.height=fh*SCALE+'px';
+  $('#stage').style.paddingTop=wide?'0':(bare?'56px':'64px');
+}
+addEventListener('resize',fit); fit();
+
+/* ---------- sound ---------- */
+let AC;
+function sfx(k){ if(MUTED)return; try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const t=AC.currentTime;
+  const tone=(f,st,d,ty='sine',v=.14,f2)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f,t+st);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+st+d);g.gain.setValueAtTime(.0001,t+st);g.gain.exponentialRampToValueAtTime(v,t+st+.01);g.gain.exponentialRampToValueAtTime(.0001,t+st+d);o.connect(g).connect(AC.destination);o.start(t+st);o.stop(t+st+d+.05)};
+  ({ding(){tone(988,0,.22);tone(1319,.11,.4)},pop(){tone(520,0,.09,'sine',.09,760)},key(){tone(2200+Math.random()*500,0,.025,'square',.015)},tap(){tone(320,0,.06,'triangle',.06)},
+    sw(){tone(659,0,.14);tone(880,.1,.14);tone(1175,.2,.35,'sine',.16)},ok(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.32,'sine',.12))},
+    rew(){tone(1400,0,1.4,'sawtooth',.05,120);tone(900,.2,1.2,'square',.03,90)},sad(){tone(392,0,.3,'triangle',.1);tone(349,.25,.3,'triangle',.1);tone(311,.5,.6,'triangle',.1)}})[k]?.();
+ }catch(e){} }
+
+/* ---------- run control ---------- */
+const X='cancel';
+const wait=ms=>{const r=RUN;return new Promise((ok,no)=>setTimeout(()=>r===RUN?ok():no(X),ms*1.25))};
+function rel(el){const a=el.getBoundingClientRect(),b=$('#screen').getBoundingClientRect();return{x:(a.left-b.left)/SCALE,y:(a.top-b.top)/SCALE,w:a.width/SCALE,h:a.height/SCALE}}
+let NUD=null;
+function nudge(el,txt){const sc=el.closest('.scr');if(sc&&!sc.classList.contains('on'))return;NUD={el,txt};place();}
+function place(){ if(!NUD)return; const {el,txt}=NUD; const sc=el.closest('.scr'); const r=rel(el),g=$('#ring'),h=$('#hint');
+  const vis=el.isConnected&&(!sc||sc.classList.contains('on'))&&r.y+r.h>60&&r.y<820&&r.h>0; if(!vis){g.style.display='none';h.style.display='none';return}
+  r.h=Math.min(r.h,820-Math.max(r.y,0)); Object.assign(g.style,{left:r.x-4+'px',top:r.y-4+'px',width:r.w+8+'px',height:r.h+8+'px',display:'block',borderRadius:getComputedStyle(el).borderRadius||'16px'});
+  h.textContent=txt;h.style.display='block';const below=r.y<430;h.style.top=(below?r.y+r.h+14:r.y-54)+'px';}
+(function loop(){ if(NUD)place(); requestAnimationFrame(loop) })();
+function unnudge(){NUD=null;$('#ring').style.display='none';$('#hint').style.display='none'}
+function ripple(el){const r=rel(el),d=document.createElement('div');d.className='rip';const s=Math.min(r.w,r.h,90);Object.assign(d.style,{left:r.x+r.w/2-s/2+'px',top:r.y+r.h/2-s/2+'px',width:s+'px',height:s+'px'});$('#screen').appendChild(d);setTimeout(()=>d.remove(),600)}
+function tap(el,txt,delay=3200){ if(typeof el==='string')el=$(el); const r=RUN;
+  return new Promise((ok,no)=>{
+    const t1=setTimeout(()=>{nudge(el,txt);caption(null,txt)},AUTO?900:delay);CURT={el,txt}, t2=AUTO?setTimeout(fire,2900):0;
+    function fire(e){ if(e){e.stopPropagation();e.preventDefault()} if(r!==RUN)return; clean(); ripple(el); sfx('tap'); ok(); }
+    function clean(){clearTimeout(t1);clearTimeout(t2);el.removeEventListener('click',fire,true);unnudge();CANCEL=null}
+    el.addEventListener('click',fire,true); CANCEL=()=>{clean();no(X)};
+  });
+}
+
+/* ---------- ui helpers ---------- */
+function show(id){ $$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
+  const dark=['s-sw','s-menu','s-cart','s-pulse','s-pay','s-how','s-com','s-ocr','s-app'].includes(id);
+  $('#sb').classList.toggle('dk',dark && id!=='s-sw' && id!=='s-pulse' && id!=='s-pay'); $('#gbar').classList.toggle('dk',dark);
+  $('#sb').style.visibility=id==='s-start'||id==='s-end'?'hidden':'visible'; }
+function clock(t){$('#clk').textContent=t;$('#aodT').textContent=t;$('#homeT').textContent=t}
+function caption(k,t){ if(k){$('#cK').textContent=k;$('#tChap').textContent=k} if(t){$('#cT').textContent=t;$('#tCap').textContent=t} }
+function card(html,cls=''){ const mk=()=>{const d=document.createElement('div');d.className='ins '+cls;d.innerHTML=html;return d};
+  ['#feed','#feed2'].forEach(f=>{const el=$(f);el.appendChild(mk());el.scrollTop=el.scrollHeight});
+  if(!document.body.classList.contains('wide')){const t=$('#toast');t.innerHTML='';t.appendChild(mk());t.style.display='block';clearTimeout(card.t);card.t=setTimeout(()=>t.style.display='none',5500);$('#bMenu').classList.add('new')}
+}
+const stat=(n,x)=>card(`<div class="n">${n}</div><div class="x">${x}</div><div class="s">${SRC}</div>`);
+const mech=(h,x)=>card(`<div class="h">${h}</div><div class="x">${x}</div>`,'mech');
+const mcp=(lines)=>card(lines+`<div class="s">Swiggy Food MCP · simulated for this prototype</div>`,'mcp');
+function notif({ic,app,title,body,cls='',stay=false,dur=2600}){
+  const b=document.createElement('button');b.className='nt '+cls;
+  b.innerHTML=`<div class="ap"><i style="background:${cls.includes('sw')?'#fff':'#1faa59'}">${ic}</i>${app} · now</div><b>${title}</b><div class="bd">${body}</div>`;
+  $('#nots').prepend(b); sfx(cls.includes('sw')?'sw':'ding');
+  if(!stay) setTimeout(()=>kill(b),dur);
+  return b;
+}
+function kill(b){ if(!b||!b.isConnected)return; b.classList.add('out'); setTimeout(()=>b.remove(),300) }
+function clearNots(){ $('#nots').innerHTML='' }
+function burst(e,n=7){ for(let i=0;i<n;i++){const d=document.createElement('div');d.className='flt';d.textContent=e;d.style.left=20+Math.random()*320+'px';d.style.top=500+Math.random()*200+'px';d.style.animationDelay=i*.12+'s';$('#fx').appendChild(d);setTimeout(()=>d.remove(),2400)} }
+
+/* ---------- chat ---------- */
+const P={k:{n:'Krishna',c:'#53bdeb',e:'🎧'},p:{n:'Pavitra',c:'#ff7eb6',e:'🦋'},h:{n:'Haripriya',c:'#f7c35f',e:'🌻'},w:{n:'Warden',c:'#9ccc65',e:'🧑‍🍳'},r2:{n:'Room 204',c:'#ff8a65',e:'🛏️'},r1:{n:'Room 108',c:'#4dd0e1',e:'🎒'}};
+let last=null, CT='8:30 pm';
+const SUB='Haripriya, Krishna, Pavitra, You';
+function chatReset(name='Fourcast',av='🌦️',sub=SUB,avbg='#6a5acd'){ $('#chB').innerHTML='';last=null;$('#chName').textContent=name;$('#chAv').textContent=av;$('#chAv').style.background=avbg;$('#chSub').textContent=sub;$('#chSub').dataset.sub=sub;$('#chTx').innerHTML='<span class="ph">Message</span>';$('#chSend').textContent='🎤';$('#kbd').classList.remove('up') }
+function add(who,html,time=CT,silent){
+  const m=document.createElement('div'); const out=who==='me';
+  m.className='m '+(out?'out':'in')+(last!==who?' first':'');
+  if(!out){const p=P[who];m.style.setProperty('--c',p.c);m.dataset.e=p.e; if(last!==who)m.innerHTML=`<span class="nm">${p.n}</span>`}
+  m.innerHTML+=html+`<span class="tm">${time}${out?' <span class="tk">✓✓</span>':''}</span>`;
+  last=who; const b=$('#chB'); b.appendChild(m); b.scrollTop=b.scrollHeight; if(!silent)sfx('pop'); return m;
+}
+const day=t=>{const d=document.createElement('div');d.className='day';d.textContent=t;$('#chB').appendChild(d);last=null};
+const sys=t=>{const d=document.createElement('div');d.className='sys';d.textContent=t;$('#chB').appendChild(d);last=null;$('#chB').scrollTop=1e5};
+async function recv(who,html,ms){ const s=$('#chSub'), len=html.replace(/<[^>]+>/g,'').length;
+  const typ=on=>{s.textContent=on?P[who].n+' is typing…':s.dataset.sub;s.classList.toggle('typ',on)};
+  ms=ms||1000+len*28;
+  if(who==='p'){ typ(1); await wait(1500); typ(0); await wait(700); typ(1); await wait(1700); } // types, pauses, types again
+  else { typ(1); await wait(ms); }
+  typ(0); add(who,html); await wait(900+len*32); }
+const KB=['qwertyuiop','asdfghjkl','zxcvbnm'];
+$('#kbd').innerHTML=KB.map(r=>`<div class="r">${[...r].map(c=>`<span>${c}</span>`).join('')}</div>`).join('')+'<div class="r"><span>?123</span><span>😊</span><span class="w"> </span><span>.</span><span>⏎</span></div>';
+async function compose(text,hintIn='Tap here to reply',stopBeforeSend=false){
+  await tap('#chIn',hintIn);
+  $('#kbd').classList.add('up'); await wait(320); $('#chB').scrollTop=1e5;
+  const tx=$('#chTx'); let s=''; const keys=$$('#kbd span');
+  for(const ch of [...text]){ s+=ch; tx.innerHTML=s.replace(/</g,'&lt;')+'<span class="caret"></span>'; sfx('key'); const k=keys[Math.floor(Math.random()*26)]; k.classList.add('hit'); setTimeout(()=>k.classList.remove('hit'),90); await wait(50) }
+  $('#chSend').textContent='➤';
+  if(stopBeforeSend) return;
+  await tap('#chSend','Send it');
+  add('me',text); tx.innerHTML='<span class="ph">Message</span>'; $('#chSend').textContent='🎤'; $('#kbd').classList.remove('up'); await wait(500);
+}
+
+/* ---------- pulse explainer steps ---------- */
+const HOW=[
+ {t:'1 · The menu mail arrives', h:()=>`
+  <p>Every Saturday the campus F&amp;B office mails the week's menu. Pulse only sees mail you choose to give it.</p>
+  <div class="mail"><div class="fr"><i>F</i><div><b>Campus F&amp;B Office</b><span class="lb">Pulse</span><div style="font-size:12px;color:#666">to PGPM 2026-27 · Sat, 19 Dec, 5:42 PM</div></div></div>
+   <div style="font-weight:700;margin-top:10px">Mess menu from 21st to 27th December</div>
+   <div style="margin-top:4px;color:#444">Dear Students, Please find the attached mess menu from 21st to 27th December. Regular menu · Jain menu · BOWLD OVER and Delhicious menu…</div>
+   <div class="att"><span>PDF</span>Mess menu from 21st to 27th December.pdf</div></div>
+  <p><b>Pilot:</b> one tap sets an auto-forward of mess mails to your private Pulse address. <b>Later:</b> an optional Gmail or Outlook link that watches only mail labelled “Pulse”.</p>`,
+  side:()=>{mech('Mail in','Pilot: auto-forward to a Pulse address, so Pulse never opens your inbox. Scale: Gmail push watch on the “Pulse” label only (renewed daily), Outlook subscription renewed every 2 days.')}},
+ {t:'2 · Is this really a menu?', h:()=>`
+  <p>A fee reminder shouldn't become dinner. Three quick checks, then a small AI classifier.</p>
+  <div class="chk"><i>✅</i><div>Trusted sender · <b>@greatlakes.edu.in</b> · 14 menu mails seen this term</div></div>
+  <div class="chk"><i>✅</i><div>Subject says <b>“Mess menu”</b> + a date range</div></div>
+  <div class="chk"><i>✅</i><div>Attachment is a <b>PDF table</b></div></div>
+  <div class="chk"><i>🚫</i><div><s>“Hostel fee due by 31 Dec”</s> · ignored, not a menu</div></div>
+  <p style="margin-top:12px"><b>Menu-mail score</b></p><div class="meter"><i id="mtr"></i></div><div style="font-size:13px;color:var(--mut)">0.98 · it's a menu ✔</div>`,
+  run:async()=>{for(const c of $$('#hwB .chk')){await wait(450);c.classList.add('on')} await wait(300); $('#mtr').style.width='98%'},
+  side:()=>{mech('Spotting menu mail','Rules first (sender, subject, attachment type), then a small multilingual text classifier, so Tamil or Hindi menu mails work too. Target in pilot: ≥ 98% precision, ≥ 95% recall.')}},
+ {t:'3 · Reading the PDF', h:()=>`
+  <p>This PDF has real text inside, so Pulse reads the table directly. No AI guessing.</p>
+  <div class="scan"><img src="a/menu_pdf.jpg" alt="The mess menu PDF"><div class="ln"></div><div class="hl" id="hlD" style="left:10%;top:61.5%;width:9.5%;height:16%"></div></div>
+  <div class="json">{ <b>"date"</b>: "2026-12-21", <b>"meal"</b>: "dinner",
+  <b>"dishes"</b>: ["Baingan Bharta", "Tindly Fry",
+   "Dal Maharani", "Jeera Rice", "Butter Chapati",
+   "Tomato &amp; Cucumber Salad", "Lemonade",
+   "Gulab Jamun"] }</div>`,
+  run:async()=>{await wait(1200);$('#hlD').style.opacity=1},
+  side:()=>{mech('Menu reading','PDF or Excel with a text layer → parsed directly. Photos → text recognition + a vision model that fills a fixed weekly grid, then a format check. Low-confidence cells are sent to a member to confirm.')}},
+ {t:'4 · Then the menu changes', h:()=>`
+  <p>Monday morning, a reply lands on the same thread. Pulse reads it as an update, not a new menu.</p>
+  <div class="mail"><div class="fr"><i>F</i><div><b>Campus F&amp;B Office</b><div style="font-size:12px;color:#666">Re: Mess menu from 21st to 27th December · Today, 9:45 AM</div></div></div>
+  <div style="margin-top:8px;color:#444">Please note changes in menu for this week. We are swapping Monday dinner and Wednesday lunch dessert. Giving icecream today and gulab jamun on Wednesday…</div></div>
+  <div class="diff"><div><b>Mon dinner · dessert</b></div><div class="rm">Gulab Jamun (2 nos)</div><div class="ad">🍨 Ice Cream (1 no) ✓ applied</div></div>
+  <div class="diff"><div><b>Tue dinner · salad</b></div><div class="rm">Cabbage Slaw</div><div class="ad">Mexican Salad ✓ applied</div></div>`,
+  side:()=>{mech('Updates, not duplicates','Replies on the same thread are read as a change list and applied to the stored week. Everyone in a community sees the corrected menu.')}},
+ {t:'5 · Will you skip tonight?', h:()=>`
+  <p>Pulse learns from your own nights. It only nudges when it's likely you'll skip.</p>
+  <div class="feat"><span>🍆 Brinjal dish on the menu</span><b>you skip 3 of 4</b></div>
+  <div class="feat"><span>📅 Monday dinner</span><b>low attendance</b></div>
+  <div class="feat"><span>💬 Friends planning dinner</span><b>usually ~8:30 PM</b></div>
+  <div class="feat"><span>🍨 Ice cream added</span><b>small pull back</b></div>
+  <p style="margin-top:12px"><b>Skip chance tonight</b></p><div class="meter"><i id="mtr2"></i></div><div style="font-size:13px;color:var(--mut)">81% → one gentle nudge at 8:30 PM</div>`,
+  run:async()=>{await wait(500);$('#mtr2').style.width='81%'},
+  side:()=>{mech('Skip score','A gradient-boosted model (LightGBM) on your own history, calibrated so 81% really means 81%. Pilot target: AUC ≥ 0.75. Guardrail from our survey: one nudge per meal, never repeated.');stat('“','“A reminder is useful, but it should not keep popping up repeatedly.” A survey respondent, so Pulse nudges once.')}},
+ {t:'6 · Finding your Pick 3', h:()=>`
+  <p>Pulse asks Swiggy for food that beats the mess: solo-sized, inside your budget, here in time.</p>
+  <div class="mcpl" id="mcpl">
+   <div>› <b>food.search_restaurants</b>(near: "Great Lakes, Manamai", open_now, eta ≤ 40)</div><div>  <em>✓ 23 restaurants</em></div>
+   <div>› <b>food.get_menu</b>(× 23) → filter: solo portion, veg-ok, not brinjal</div><div>  <em>✓ 61 dishes</em></div>
+   <div>› <b>price check</b>: item + delivery + fees ≤ ₹230</div><div>  <em>✓ 14 left</em></div>
+   <div>› <b>rank</b>(your taste, ratings, ETA) → top 3</div><div>  <em>✓ Onion Rava Dosai · Burger · Sandwich + Tea</em></div>
+  </div>
+  <p style="font-size:12px;color:var(--mut)">Calls shown are simulated in this prototype.</p>`,
+  run:async()=>{for(const d of $$('#mcpl div')){await wait(380);d.classList.add('on')}},
+  side:()=>{mcp('› <b>search_restaurants</b> near Great Lakes<br>› <b>get_menu</b> × 23<br>› filter solo · ≤ ₹230 all-in<br>› rank → Pick 3'); stat('34.2%','have a ₹150–200 budget for a solo meal; 28.8% go ₹200–250. Pick 3 stays inside that band.')}},
+];
+async function runHow(){
+  show('s-how'); $('#hwDots').innerHTML=HOW.map(()=>'<i></i>').join('');
+  for(let i=0;i<HOW.length;i++){ const s=HOW[i]; $$('#hwDots i').forEach((d,j)=>d.classList.toggle('on',j===i));
+    $('#hwB').innerHTML=`<h3>${s.t}</h3>`+s.h(); $('#hwB').scrollTop=0; s.side&&s.side(); caption(null,s.t);
+    if(s.run) await s.run(); await wait(1400);
+    $('#hwN').textContent=i===HOW.length-1?'Show my Pick 3 ›':'Next ›';
+    await tap('#hwN',i===HOW.length-1?'Back to your Pick 3':'Tap Next',6000);
+  }
+}
+
+/* ---------- community steps ---------- */
+const COM=[
+ {h:`<h3>One menu, whole campus</h3><p>Pulse works fine on its own. A community just means one person shares the menu and everyone gets it.</p>
+   <div class="fld"><small>Community name</small>Great Lakes Mess · Manamai</div>
+   <small style="font-size:12px;color:var(--mut)">Type</small><div class="opt"><span class="on">🏫 Hostel mess</span><span>🏠 PG</span><span>🏢 Co-living</span></div>
+   <small style="font-size:12px;color:var(--mut)">Menu comes from</small><div class="opt"><span class="on">📩 Mail · connected</span><span>📸 Photos</span></div>
+   <p style="font-size:13px">🔒 Only the menu is shared. Never your mail.</p>`, b:'Create community', s:()=>stat('68.5%','would check a photo of the day\'s mess menu daily or sometimes. A shared menu is something people want.')},
+ {h:`<h3>Invite your batch</h3><p>Share one link in your class groups.</p>
+   <div class="fld" style="display:flex;justify-content:space-between;align-items:center"><span>swiggy.com/pulse/glim-mess</span><b style="color:var(--or)">Copy</b></div>
+   <div style="margin-top:16px" class="big" id="memN">1</div><div style="font-size:14px;color:var(--mut)">members joined</div>
+   <div class="mem"><i style="background:#ff7eb6">🦋</i><i style="background:#f7c35f">🌻</i><i style="background:#53bdeb">🎧</i><i style="background:#ffa94d">😎</i><i style="background:#ddd">+</i></div>`, b:'Next', run:async()=>{for(const n of [4,12,37,96,214]){await wait(380);$('#memN').textContent=n}}},
+ {h:`<h3>Great Lakes Mess</h3><p style="font-size:13px;color:var(--mut)">214 members · Curator: you 👑 · Co-curators: Pavitra, Haripriya</p>
+   <div class="mess" style="margin-top:8px"><div class="hd2">This week's menu <span>✓ confirmed by 12 members</span></div><div style="font-size:13px;margin-top:6px">21–27 Dec · from the Saturday mail · 1 update applied</div></div>
+   <p style="margin-top:12px"><b>Tonight's dish ratings</b> (anonymous)</p>
+   <div class="rate"><span>🍆 Baingan Bharta</span><span class="stars">★☆☆☆☆</span></div>
+   <div class="rate"><span>Tindly Fry</span><span class="stars">★★☆☆☆</span></div>
+   <div class="rate"><span>🍨 Ice Cream</span><span class="stars">★★★★★</span></div>
+   <div class="mess" style="background:#f3f7ff;border-color:#d6e2ff;margin-top:12px;font-size:13.5px">⏰ <b>Day-6 reminder:</b> if next week's menu isn't in by Saturday, curators get a nudge. Curators earn DineCash for keeping it fresh.</div>`, b:'Done', s:()=>mech('Community rules','Members confirm the menu with one tap. Ratings are anonymous and can go back to the mess team. If a curator drops off, co-curators take over.')},
+];
+async function runCom(){
+  show('s-com'); $('#cmDots').innerHTML=COM.map(()=>'<i></i>').join('');
+  for(let i=0;i<COM.length;i++){ const s=COM[i]; $$('#cmDots i').forEach((d,j)=>d.classList.toggle('on',j===i));
+    $('#cmB').innerHTML=s.h; $('#cmN').textContent=s.b+' ›'; s.s&&s.s(); if(s.run)await s.run(); await wait(400);
+    await tap('#cmN',i===0?'Create it':'Tap '+s.b,5500);
+    if(i===0) sfx('ok');
+  }
+}
+
+
+/* ---------- other apps: fun detours that nudge back ---------- */
+const APPS={
+ cal:['#1a73e8','🗓️ Calendar',`<b style="font-size:18px">Mon, 21 Dec</b><div class="li"><i>🍽️</i><div><b>8:30 PM · Dinner??</b><small>Status: undecided 🤷</small></div></div><div class="li"><i>📚</i><div><b>11:00 PM · Strategy reading</b><small>Status: lol</small></div></div><div class="li"><i>😴</i><div><b>2:00 AM · Sleep</b><small>Optional, apparently</small></div></div>`,'Your calendar can\'t feed you. Swiggy can 🧡'],
+ mail:['#2f80ed','✉️ Mail',`<div class="li"><i>F</i><div><b>Campus F&amp;B Office</b><small>Mess menu from 21st to 27th December 📎</small></div></div><div class="li"><i>F</i><div><b>Campus F&amp;B Office</b><small>Re: Mess menu · changes this week</small></div></div><div class="li"><i>📖</i><div><b>Library</b><small>Your book is overdue 👀</small></div></div>`,'The menu\'s buried in here. Wish something read it for you 😉'],
+ cam:['#000','📷 Camera',`<div style="height:330px;border-radius:18px;background:radial-gradient(circle,#333,#000);display:grid;place-items:center;color:#fff;font-size:44px">🍽️<div style="font-size:15px;text-align:center">Focusing on… an empty plate</div></div>`,'Nothing to click till dinner arrives 📸'],
+ gal:['#f9a825','🖼️ Gallery',`<b>Recents</b><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;font-size:40px;text-align:center">${'🍕🍔🌯🍜🥘🍛🍩🧋🍟🌮🥪🍗'.match(/./gu).map(e=>`<div style="background:#f4f4f4;border-radius:10px;padding:8px 0">${e}</div>`).join('')}</div><small style="display:block;margin-top:10px;color:#666">27 of your last 30 photos are food. No judgement.</small>`,'Your gallery knows what you want 😋'],
+ mus:['#e64a19','🎵 Music',`<div style="height:220px;border-radius:20px;background:linear-gradient(135deg,#ff8a65,#6a1b9a);display:grid;place-items:center;font-size:80px">🎧</div><b style="display:block;margin-top:14px;font-size:18px">Stomach Growls (Live)</b><small style="color:#666">Hostel Block B · 3:42</small><div style="height:5px;border-radius:3px;background:#eee;margin-top:12px"><div style="width:62%;height:100%;background:#e64a19;border-radius:3px"></div></div>`,'Change the track. Feed the band 🎶'],
+ map:['#1e88e5','🗺️ Maps',`<div style="height:250px;border-radius:18px;background:repeating-linear-gradient(45deg,#e8f0e8 0 18px,#dfe9df 18px 36px);position:relative"><div style="position:absolute;left:30%;top:40%;font-size:34px">📍</div><div style="position:absolute;left:62%;top:22%;font-size:30px">🏫</div></div><div class="li"><i>🚶</i><div><b>Mess · 120 m · 2 min walk</b><small>Your motivation to walk there: 0 m</small></div></div>`,'Or let dinner do the walking 🛵'],
+ set:['#546e7a','⚙️ Settings',`<div class="li"><i>🔋</i><div><b>Hunger level</b><small>98%. Critically hungry</small></div></div><div class="li"><i>🌙</i><div><b>Mess mode</b><small>Baingan detected 🍆</small></div></div><div class="li"><i>✨</i><div><b>Recommended fix</b><small>Open Swiggy</small></div></div>`,'Recommended setting: dinner 🧡'],
+ ph:['#43a047','📞 Phone',`<div style="text-align:center;padding-top:40px"><div style="font-size:70px">👩</div><b style="font-size:22px">Mom</b><div style="color:#666">Incoming call…</div><div style="margin-top:30px;background:#f4f4f4;border-radius:16px;padding:14px">“Did you eat? Eat properly ah.” 🥺</div></div>`,'Tell Mom you\'re ordering something proper 😇'],
+ web:['#455a64','🌐 Browser',`<div style="border:1.5px solid #ddd;border-radius:24px;padding:10px 14px">🔍 why is mess food like this</div><div class="li"><i>❓</i><div><b>Is brinjal a personality test?</b><small>forum · 2.4k replies</small></div></div><div class="li"><i>❓</i><div><b>Can you survive on biscuits?</b><small>short answer: no</small></div></div>`,'Stop searching. Start eating 🍛'],
+ ai:['#37474f','✳️ Assistant',`<div style="background:#f1f3f4;border-radius:16px;padding:12px;margin-top:10px">You: what should I eat?</div><div style="background:#e8f0fe;border-radius:16px;padding:12px;margin-top:10px">Assistant: I'm not a chef, but there's an app on your home screen that knows tonight's mess menu 😉</div>`,'Even your assistant says Swiggy 🤭'],
+ chat:['#1faa59','💬 Fourcast',`<div class="li"><i>🎧</i><div><b>Krishna</b><small>Swiggy it is? 🛵</small></div></div><div class="li"><i>🦋</i><div><b>Pavitra</b><small>…typing</small></div></div><div class="li"><i>🌻</i><div><b>Haripriya</b><small>who's ordering?? 👀</small></div></div>`,'They\'re waiting on you. Open Swiggy 👀'],
+};
+let fromApp=false;
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('#s-home .app[data-k]'); if(!b||!$('#s-home').classList.contains('on'))return;
+  const a=APPS[b.dataset.k]; if(!a)return; e.stopPropagation(); unnudge(); sfx('tap');
+  $('#apH').style.background=a[0]; $('#apH').textContent=a[1]; $('#apB').innerHTML=a[2]; $('#apNt').textContent=a[3];
+  show('s-app'); setTimeout(()=>sfx('sw'),900);
+},true);
+$('#apHome').onclick=()=>{ show('s-home'); if(CURT&&CURT.el&&CURT.el.isConnected){ setTimeout(()=>nudge(CURT.el,'Psst… dinner\'s in Swiggy 🧡'),350) } };
+
+/* ======================= CHAPTERS ======================= */
+const CH=[
+ {n:'The usual Monday night', f:async()=>{
+   caption('1 · The usual Monday night','8:29 PM. Phone face-down on the desk…'); clearNots();
+   $('#s-sw').classList.remove('pulse'); show('s-lock'); $('#s-lock').classList.remove('lit'); clock('8:29'); await wait(1600); clock('8:30');
+   $('#s-lock').classList.add('lit');
+   const n=notif({ic:'💬',app:'WhatsApp',title:'Fourcast',body:'Krishna: Dinner, everyone? Shall we start? 🍽️',stay:true});
+   await tap(n,'Tap the notification'); kill(n);
+   chatReset(); day('Today');
+   CT='6:12 pm'; add('h','Who finished the Strategy reading? 📚','6:12 pm',1); add('p','Define “finished” 🙃','6:14 pm',1); add('k','I read the title. Twice. Does that count? 😌','6:15 pm',1); add('me','Strategy: hope 🙏','6:20 pm',1);
+   CT='8:30 pm'; show('s-chat'); await wait(500); add('k','Dinner, everyone? Shall we start? 🍽️'); await wait(600);
+   caption(null,'Reply to the group');
+   await compose('Sureee 😋 but what\'s on the mess menu tonight?');
+   await recv('h','Checked the mess mail 📩',1300);
+   await recv('h','Baingan bharta + tindly fry 🍆🥲',1000);
+   await recv('h','and Dal Maharani. Dal with a crown is still dal 👑',1200);
+   await recv('p','Leave me. I\'m skipping 🙅‍♀️✌️',1100);
+   stat('95.7%','of respondents skip at least one mess meal a week. 68.6% skip on 2–4 days. Pavitra is not alone.');
+   await wait(900); stat('37%','skip because of food quality, and 32.9% because they don\'t like the menu.');
+   await recv('k','Same. Swiggy it is? 🛵',1000);
+   await compose('On it 🕵️ checking Swiggy','Tap to reply');
+   caption(null,'Go find dinner. Poke around if you like 😉'); show('s-home'); clock('8:31');
+   await tap('#appSw','Open Swiggy',5000);
+ }},
+ {n:'Scroll, scroll, sigh', f:async()=>{
+   caption('2 · Scroll, scroll, sigh','Dinner hunt, the old way'); clearNots(); clock('8:31');
+   $('#s-sw').classList.remove('pulse'); $('#swScroll').scrollTop=0; show('s-sw'); await wait(900);
+   const sc=$('#swScroll'); for(let i=0;i<18;i++){sc.scrollTop+=22;await wait(40)}
+   stat('50.7%','spend 10–30 minutes browsing when they order alone.');
+   await tap('#rcPattu','Try this one?');
+   $('#cBar').classList.remove('on'); show('s-menu'); clock('8:38');
+   const ms=[['p','wait there\'s a new shawarma place 🌯'],['k','biryani split 4 ways? 😏'],['h','I\'m on a diet. Starting tomorrow 🍕'],['p','no no PIZZA 🍕🍕'],['k','guys I already made maggi 💀'],['h','WHO IS ORDERING 😤']];
+   (async()=>{const r=RUN;for(const [w,t] of ms){await new Promise(z=>setTimeout(z,1700));if(r!==RUN)return;notif({ic:'💬',app:'WhatsApp',title:'Fourcast',body:P[w].n+': '+t,cls:'dark',dur:3000})}})();
+   await wait(1500); stat('39.7%','closed the app without ordering because there were too many options.');
+   await tap('#addPal','Fine. Add something');
+   $('#addPal').textContent='1  +'; $('#cBar').classList.add('on');
+   await tap('#cBar','View cart');
+   show('s-cart'); clock('8:49'); await wait(700); $('#s-cart .row.t').classList.add('shake'); sfx('sad');
+   stat('47.9%','closed the app because the final bill was too high. 58.9% have abandoned a cart after seeing it.');
+   await wait(1400); stat('67.1%','add things they don\'t want just to unlock free delivery or a coupon.');
+   await wait(1400); stat('67.2%','end up with leftovers from an order meant for one. This one “serves 2”.');
+   await tap('#payOld','Pay ₹439?? 😬',3800);
+   clock('8:52'); $('#s-cart').classList.add('shake'); burst('😤',8); caption(null,'22 minutes. Zero dinner. One very annoyed you.');
+   await wait(2600);
+   stat('17.8%','of those who gave up went to another app. Only 23.3% came back to order on the same app.');
+   await wait(1200);
+ }},
+ {n:'Rewind: same night, with Pulse', f:async()=>{
+   caption('3 · Rewind','What if Swiggy already knew the mess menu?'); clearNots();
+   // rewind
+   $('#rw').classList.add('on'); $('#screen').classList.add('vhs'); sfx('rew');
+   for(const [s,t] of [['s-cart','8:49'],['s-menu','8:43'],['s-sw','8:37'],['s-home','8:34'],['s-chat','8:31'],['s-lock','8:30']]){show(s);$('#rwC').textContent=t;clock(t);await wait(320)}
+   $('#rw').classList.remove('on'); $('#screen').classList.remove('vhs'); $('#s-lock').classList.remove('lit');
+   caption(null,'8:30 PM again. This time, Pulse is on.'); await wait(900); $('#s-lock').classList.add('lit');
+   const n=notif({ic:'💬',app:'WhatsApp',title:'Fourcast',body:'Krishna: Dinner, everyone? Shall we start? 🍽️',stay:true});
+   await tap(n,'Tap the notification'); kill(n);
+   chatReset(); day('Today'); CT='8:30 pm'; add('k','Dinner, everyone? Shall we start? 🍽️','8:30 pm',1); show('s-chat'); await wait(400);
+   await compose('Sureee 😋 but what\'s for dinner at the mess?','Ask the group',true);
+   await wait(900);
+   const s=notif({ic:'<img src="a/sw_icon.png" alt="">',app:'Swiggy · Pulse',title:'Psst… before you ask 😘',body:'It\'s Baingan Bharta &amp; Tindly Fry tonight 🍆 We\'d never do that to you. Your Pick 3 is ready from ₹194, price locked 🔒',cls:'sw',stay:true});
+   caption(null,'Swiggy beat the group to it');
+   await tap(s,'Swiggy beat you to it. Tap!'); kill(s);
+   $('#kbd').classList.remove('up');
+   $('#s-sw').classList.add('pulse'); $('#swScroll').scrollTop=0; show('s-sw'); clock('8:31');
+   mech('The nudge','Sent at 8:30 PM because the skip score was high and the group usually plans dinner then. Tap → Swiggy opens with Pulse already on.');
+   await wait(700); await tap('#pBtn','Tap the Pulse button');
+   $('#sheet').scrollTop=0; show('s-pulse');
+   stat('20.5%','picked “mess check” as the most useful part of Pick 3 for Me.');
+   await wait(1200); await tap('#bHow','Curious? See how Pulse knew',3600);
+ }},
+ {n:'How Pulse knew → dinner sorted', f:async()=>{
+   caption('4 · How Pulse knew','From the mess mail to your Pick 3'); clearNots(); clock('8:32'); $('#s-sw').classList.add('pulse');
+   await runHow();
+   show('s-pulse'); const sh=$('#sheet'); sh.scrollTop=0; await wait(400); for(let i=0;i<20;i++){sh.scrollTop+=22;await wait(30)}
+   caption(null,'Pick one. No scrolling needed.');
+   stat('26%','said “3 picks instead of scrolling” is the most useful part. 21.9% chose “final price locked upfront”.');
+   await tap('#pk1','Pick a dinner');
+   show('s-pay'); stat('32.4%','are often or always surprised by the final bill. With Pulse, the price at the pick is the price you pay.');
+   await tap('#bPlace','Place the order');
+   sfx('ok'); show('s-done'); clock('8:33'); burst('🎉',10); await wait(2600);
+   caption(null,'The gang is ordering too…');
+   for(const [w,t] of [['k','Pulse gave me the burger 🍔 ₹194, zero surprise at checkout ✅'],['h','Sandwich + ginger tea for me ☕ ₹229 locked 🔒'],['p','I took the dosai too 😋 twinning with you']]){ notif({ic:'💬',app:'WhatsApp',title:'Fourcast',body:P[w].n+': '+t,cls:'dark',dur:3600}); await wait(2600) }
+   mech('Group effect','One nudge, four orders. When friends order together, Pulse keeps each order solo-sized and price-locked.');
+   stat('50%','would likely use Pick 3 for Me (4 or 5 out of 5). 38.4% would order from Swiggy more often.');
+   const n=notif({ic:'💬',app:'WhatsApp',title:'Fourcast',body:'Pavitra: Hurrayyy 🥳 order successful!! We\'re gonna have tasty food tonight 😋',stay:true});
+   await tap(n,'The gang is talking'); kill(n);
+   chatReset(); day('Today'); CT='8:30 pm'; add('k','Dinner, everyone? Shall we start? 🍽️','8:30 pm',1);
+   add('me','Sureee 😋 but what\'s for dinner at the mess?','8:31 pm',1);
+   add('me','Never mind. Pulse told me 😎 baingan night. Ordered rava dosai for ₹199, all-in 🔒','8:33 pm',1);
+   add('h','Wait it shows the mess menu?? 😳 sent me a Pick 3 too','8:33 pm',1);
+   add('k','Pulse gave me the burger 🍔 ₹194, zero surprise at checkout ✅','8:33 pm',1);
+   add('h','Sandwich + ginger tea for me ☕ ₹229 locked 🔒','8:33 pm',1);
+   add('p','I took the dosai too 😋 twinning with you','8:33 pm',1);
+   CT='8:34 pm'; show('s-chat'); await wait(500);
+   add('p','Hurrayyy 🥳 order successful!! We\'re gonna have tasty food tonight 😋');
+   await recv('k','Meanwhile the rest of the college is gonna struggle with that baingan 😭🍆',1300);
+   await recv('h','RIP to the mess crowd 🕯️ they deserve Pulse too',1100);
+   await compose('Saviour reporting 🦸‍♂️ I\'ll create a Pulse community for Great Lakes so everyone survives 💪','Be the saviour');
+   await recv('p','Our hero 🫡 add me as co-curator',900);
+ }},
+ {n:'Saviour mode: a community', f:async()=>{
+   caption('5 · Saviour mode','Share one menu with the whole campus'); clearNots(); clock('8:35');
+   await runCom();
+   sfx('ok'); chatReset(); day('Today'); CT='8:41 pm'; show('s-chat');
+   add('me','Done ✅ Great Lakes Mess is live. 214 already joined 🚀','8:41 pm',1);
+   await recv('k','Legend. Feeding the nation one baingan night at a time 🇨🇭😂'.replace('🇨🇭','🫶'),1000);
+   await wait(700);
+ }},
+ {n:'PGs too: menu as a photo', f:async()=>{
+   caption('6 · Beyond campus','PGs struggle with food too'); clearNots(); clock('7:10');
+   show('s-bridge'); $$('#s-bridge .rs').forEach(r=>r.classList.remove('on')); await wait(1200);
+   for(const r of $$('#s-bridge .rs')){ r.classList.add('on'); sfx('pop'); await wait(2600) }
+   mech('Why PGs matter','Same pain as the mess, often worse: meals bundled into rent, no kitchen access, and a menu that arrives as a photo or a notice-board sheet, not a mail.');
+   await tap('#brN','Bring Pulse to PGs',5000);
+   caption(null,'A PG in Chennai, 7:12 PM. The warden posts the menu…'); clock('7:12');
+   chatReset('PG Residents · Block A','🏠','Warden, Room 108, Room 204, You +34','#00897b'); day('Today'); CT='7:12 pm'; show('s-chat'); await wait(900);
+   add('w','Menu for this week 👇 No changes pls 🙏','7:12 pm');  await wait(1200);
+   const m=add('w','<img src="a/pg_photo.jpg" alt="PG menu photo">','7:12 pm'); await wait(1400);
+   await recv('r2','Lauki curry on a Monday?? 😩🥒');
+   await recv('r1','I\'ll survive on biscuits this week 🍪🫠');
+   await recv('r2','someone please rescue us 🆘');
+   mech('Case 2 · photo menus','No mail here, just a photo. Pulse takes it from the share menu, the camera, or a gallery pick.');
+   await tap(m,'Open the menu photo',5000);
+   show('s-photo'); $('#shr').classList.remove('on'); await wait(1000);
+   await tap('#bShare','Share it to Pulse');
+   $('#shr').classList.add('on'); await wait(800);
+   await tap('#shPulse','Pick Swiggy Pulse');
+   show('s-ocr'); const w=$('#ocrW'); w.querySelectorAll('.ob').forEach(o=>o.remove()); $('#ocrOut').innerHTML='';
+   caption(null,'Text recognition, then AI lays it into a weekly grid');
+   const ys=[[22,46],[193,40],[233,39],[272,40],[312,38],[350,40],[390,60],[450,62]];
+   for(const [y,h] of ys){const o=document.createElement('div');o.className='ob';Object.assign(o.style,{left:(y===22?24:13.6)+'%',top:(y+(y===22?50:0))/720*100+'%',width:(y===22?55:76.4)+'%',height:h/720*100+'%',transform:'rotate(3deg)',transformOrigin:'0 50%'});w.appendChild(o);await wait(220);o.classList.add('on')}
+   {const o=document.createElement('div');o.className='ob low';Object.assign(o.style,{left:'66%',top:(272+27)/720*100+'%',width:'20.5%',height:40/720*100+'%',transform:'rotate(3deg)'});w.appendChild(o);await wait(500);o.classList.add('on')}
+   await wait(800);
+   $('#ocrOut').innerHTML=`<div class="json">{ <b>"source"</b>: "photo", <b>"week"</b>: "21–27 Dec",
+  <b>"mon_dinner"</b>: ["Chapati", "Lauki Curry"],
+  <b>"wed_dinner"</b>: ["Rice", "Dal", <b>"Tindora?"</b>]  ← 0.62 }</div>
+  <div class="cnf">🤔 <b>One word looks unsure.</b> Is Wednesday dinner “Rice, Dal, Tindora”?<div class="bt"><button class="y" id="cfY">✓ Yes, that's right</button><button>Edit</button></div></div>`;
+   mech('Photo reading','Text recognition + a vision model fill the grid, then a format check. Anything below the confidence bar goes to one resident to confirm. Pilot targets: ≥ 97% dish accuracy for PDFs, ≥ 90% for photos before confirmation.');
+   await tap('#cfY','Confirm it');
+   sfx('ok'); $('#ocrOut').innerHTML=`<div class="mess" style="margin-top:10px"><div class="hd2">✅ Menu saved <span>Block A</span></div><div style="font-size:13.5px;margin-top:6px">37 residents now get Pulse nudges on skip-worthy nights. Next photo due Saturday.</div></div>`;
+   await wait(2400);
+   // the payoff: dinner time at the PG
+   caption(null,'8:25 PM at the PG. Lauki curry is on the table…'); clock('8:25'); show('s-lock'); $('#s-lock').classList.add('lit'); await wait(1400);
+   const n=notif({ic:'<img src="a/sw_icon.png" alt="">',app:'Swiggy · Pulse',title:'Lauki again? We noticed 🥒😘',body:'Your PG is serving Chapati &amp; Lauki Curry tonight. Biryani, noodles or a mini thali from ₹179, price locked 🔒',cls:'sw',stay:true});
+   await tap(n,'Swiggy to the rescue. Tap!'); kill(n);
+   $('#s-pulse .ph1 small').textContent='Mon 21 Dec · Dinner · Your PG, Block A';
+   $('#s-pulse .mess').innerHTML='<div class="hd2">🏠 PG dinner tonight <span>✓ from the warden\'s photo</span></div><div class="chips"><span class="chip">Chapati</span><span class="chip bad">🥒 Lauki Curry</span></div><div class="src">📸 Read from the photo shared at 7:12 PM · confirmed by a resident</div>';
+   $('#s-pulse .verd b').textContent='Skip-worthy night for you'; $('#s-pulse .verd small').textContent='Block A skips lauki nights 2× more than average';
+   $('#bHow').style.display='none';
+   $('#pk1').innerHTML='<img src="a/c_biryani.jpg" alt=""><div><b>Chicken Biryani · solo pack</b><small>Biryani kitchen · 30 mins</small><small class="why">Real food after lauki week 🍗</small><span class="pr">🔒 ₹189 all-in</span></div>';
+   $('#pk2').innerHTML='<img src="a/noodles.jpg" alt=""><div><b>Veg Hakka Noodles + Chilli Paneer</b><small>Indo-Chinese corner · 28 mins</small><small class="why">Spicy fix, one-person box 🌶️</small><span class="pr">🔒 ₹179 all-in</span></div>';
+   $('#pk3').innerHTML='<img src="a/c_thali.jpg" alt=""><div><b>Mini North Indian Thali</b><small>North Indian kitchen · 34 mins · 2 rotis, dal, paneer</small><small class="why">Homestyle, minus the lauki 🏡</small><span class="pr">🔒 ₹209 all-in</span></div>';
+   $('#sheet').scrollTop=0; show('s-pulse'); await wait(2200);
+   const sh=$('#sheet'); for(let i=0;i<16;i++){sh.scrollTop+=20;await wait(30)}
+   await tap('#pk2','Pick a dinner');
+   $('#dnT').textContent='Veg Hakka Noodles + Chilli Paneer is on its way'; $('#dnW').textContent='PG Block A gate · Pulse drop';
+   $('#s-done .trk div:last-child').textContent='Paid ₹179. Exactly what Pulse showed you. 🔒';
+   sfx('ok'); show('s-done'); clock('8:26'); burst('🎉',10); await wait(2600);
+   for(const [w,t] of [['r1','Pulse picked biryani for me 🍗 ordered!'],['r2','thali gang 🍛 ₹209 locked']]){ notif({ic:'💬',app:'WhatsApp',title:'PG Residents · Block A',body:P[w].n+': '+t,cls:'dark',dur:3600}); await wait(2600) }
+   chatReset('PG Residents · Block A','🏠','Warden, Room 108, Room 204, You +34','#00897b'); day('Today'); CT='8:27 pm'; show('s-chat');
+   add('me','Pulse just saved my dinner 🛟 set it up with the warden\'s photo, you all get it too','8:27 pm',1);
+   add('r1','Pulse picked biryani for me 🍗 ordered!','8:27 pm',1);
+   add('r2','thali gang 🍛 ₹209 locked','8:27 pm',1);
+   await recv('r1','lauki who? 😎');
+   await recv('w','Okay okay… noted, less lauki next week 😅🙏');
+   await wait(800);
+ }},
+ {n:'The end', f:async()=>{ caption('The end','When the mess messes up, Pulse picks up.'); clearNots(); show('s-end'); sfx('ok');
+   mech('Prototype notes','Menu data is the real Great Lakes menu for 21–27 Dec. Survey numbers come from 75 campus responses. PG findings are from news reports. Restaurants, prices, the PG and the Swiggy MCP calls are illustrative.');
+   await tap('#bAgain','Watch again',9000); start(0); return 'stop'; }},
+];
+
+const SHEET0={pk:[1,2,3].map(i=>$('#pk'+i).innerHTML),df:$('#s-done .trk div:last-child').textContent,sm:$('#s-pulse .ph1 small').textContent,mess:$('#s-pulse .mess').innerHTML,vb:$('#s-pulse .verd b').textContent,vs:$('#s-pulse .verd small').textContent,dn:$('#dnT').textContent,dw:$('#dnW').textContent};
+function resetSheet(){ $('#s-pulse .ph1 small').textContent=SHEET0.sm; $('#s-pulse .mess').innerHTML=SHEET0.mess; $('#s-pulse .verd b').textContent=SHEET0.vb; $('#s-pulse .verd small').textContent=SHEET0.vs; $('#bHow').style.display=''; $('#dnT').textContent=SHEET0.dn; $('#dnW').textContent=SHEET0.dw; [1,2,3].forEach(i=>$('#pk'+i).innerHTML=SHEET0.pk[i-1]); $('#s-done .trk div:last-child').textContent=SHEET0.df }
+/* ---------- chapter menu ---------- */
+function drawChaps(){ const h=CH.map((c,i)=>`<button class="chap${i===CUR?' on':''}" data-i="${i}"><i>${i<CH.length-1?i+1:'★'}</i>${c.n}</button>`).join(''); $('#chaps').innerHTML=h; $('#chaps2').innerHTML=h }
+document.addEventListener('click',e=>{const b=e.target.closest('.chap'); if(b){ $('#drawer').style.display='none'; start(+b.dataset.i) }});
+
+async function start(i){
+  RUN++; if(CANCEL)CANCEL(); unnudge(); clearNots(); $('#rw').classList.remove('on'); $('#screen').classList.remove('vhs');
+  $('#feed').innerHTML=$('#feed2').innerHTML=''; resetSheet(); if(i>2)$('#s-sw').classList.add('pulse');
+  const my=RUN;
+  for(let k=i;k<CH.length;k++){ if(my!==RUN)return; CUR=k; drawChaps();
+    try{ const r=await CH[k].f(); if(r==='stop')return }catch(e){ if(e===X)return; console.error(e); return } }
+}
+drawChaps();
+
+/* ---------- controls ---------- */
+const setAuto=v=>{AUTO=v;['#bAuto','#bAuto2'].forEach(s=>$(s).textContent=(v?'⏸ Auto-play: on':'▶ Auto-play: off'))};
+$('#bAuto').onclick=$('#bAuto2').onclick=()=>setAuto(!AUTO);
+const setSnd=()=>{MUTED=!MUTED;$('#bSnd').textContent=MUTED?'🔇 Sound off':'🔊 Sound on';$('#bSnd2').textContent=MUTED?'🔇':'🔊'};
+$('#bSnd').onclick=$('#bSnd2').onclick=setSnd;
+$('#bRe').onclick=$('#bRe2').onclick=()=>{$('#drawer').style.display='none';start(0)};
+$('#bMenu').onclick=()=>{$('#drawer').style.display='block';$('#bMenu').classList.remove('new')};
+$('#bClose').onclick=()=>$('#drawer').style.display='none';
+$('#drawer').onclick=e=>{if(e.target.id==='drawer')$('#drawer').style.display='none'};
+$('#toast').onclick=()=>$('#toast').style.display='none';
+$('#bGo').onclick=()=>{sfx('tap');start(0)};
+show('s-start');
+}
+</script>
+</body>
+</html>
