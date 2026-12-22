@@ -7,6 +7,7 @@
   <img src="https://img.shields.io/badge/Team-Fourcast-7A2E12?style=for-the-badge" alt="Team Fourcast" />
   <img src="https://img.shields.io/badge/Survey-73%20students-1BA672?style=for-the-badge" alt="73 students surveyed" />
   <img src="https://img.shields.io/badge/Built%20on-Swiggy%20Food%20MCP-FC8019?style=for-the-badge" alt="Built on Swiggy Food MCP" />
+  <a href="https://drive.google.com/drive/folders/14smy_pR5l46-GwRZ6qRQy7ehnHrY2bNC?usp=sharing"><img src="https://img.shields.io/badge/Research-Videos%20%26%20survey-4285F4?style=for-the-badge&logo=googledrive&logoColor=white" alt="Research videos and survey responses on Google Drive" /></a>
 </p>
 
 <p align="center">
@@ -15,6 +16,8 @@
 
 <p align="center">
   <a href="assets/Swiggy-Pulse-Business-Case.pdf">📄 Business case</a> ·
+  <a href="assets/Survey-Responses.pdf">📊 Survey responses</a> ·
+  <a href="https://drive.google.com/drive/folders/14smy_pR5l46-GwRZ6qRQy7ehnHrY2bNC?usp=sharing">🎥 Research videos &amp; survey</a> ·
   <a href="#-the-problem">😩 Problem</a> ·
   <a href="#-meet-swiggy-pulse">🔘 Solution</a> ·
   <a href="#-a-night-with-pulse">📱 Journey</a> ·
@@ -45,6 +48,14 @@ Meera (an illustrative student built from our survey) skips a bad mess dinner, s
 ---
 
 ## 📊 What 73 students told us
+
+> [!TIP]
+> ### 🎥 See the research for yourself
+> Read the **full survey responses** right here, or watch our **campus research videos** on Google Drive:
+>
+> **[📊 Survey responses (PDF, in this repo) →](assets/Survey-Responses.pdf)**
+>
+> **[📂 Open the research folder on Google Drive →](https://drive.google.com/drive/folders/14smy_pR5l46-GwRZ6qRQy7ehnHrY2bNC?usp=sharing)**
 
 <p align="center"><img src="assets/survey.png" alt="Survey results: 60% skip, 60% scroll 10+ min, 48% bill shock, 67% padding, 55% ghosted, 69% would check menu" width="100%" /></p>
 
@@ -426,6 +437,7 @@ Added revenue = users × rescued orders per month × 12 × order value × 26.1% 
 ├── README.md                              ← you are here
 └── assets/
     ├── Swiggy-Pulse-Business-Case.pdf     ← competition business case
+    ├── Survey-Responses.pdf               ← full Google Forms survey summary
     ├── banner.png · story.png · survey.png · wins.png · footer.png
     ├── app-home-pulse.png · journey-1…4-*.png
     ├── pulse-on.png · pulse-off.png · pulse-paused.png
@@ -462,7 +474,7 @@ Added revenue = users × rescued orders per month × 12 × order value × 26.1% 
 - Wang et al., *Multilingual E5 Text Embeddings*; multilingual-e5-small model card
 - Lyzhin et al., *Which Tricks Are Important for Learning to Rank?* (LambdaMART in LightGBM)
 - SO-Bench, 2025 (schema-grounded structured output from vision models)
-- Team survey of 73 students, December 2026
+- Team survey of 73 students, December 2026: [research videos and survey responses (Google Drive)](https://drive.google.com/drive/folders/14smy_pR5l46-GwRZ6qRQy7ehnHrY2bNC?usp=sharing)
 
 </details>
 
